@@ -33,25 +33,31 @@ export function seSolapan(primero, segundo) {
 }
 
 /**
- * Elementos que bloquean el paso: paredes y puertas cerradas.
+ * Elementos que bloquean el paso: paredes y, salvo que se indique lo contrario,
+ * las puertas cerradas. Durante un dash las puertas se ignoran.
  * @param {Mapa} mapa
+ * @param {boolean} incluirPuertas - False para tratar las puertas como aire.
  * @returns {Rectangulo[]}
  */
-export function obtenerObstaculos(mapa) {
-  return [
-    ...mapa.paredes,
-    ...mapa.puertas.filter((puerta) => !puerta.abierta),
-  ];
+export function obtenerObstaculos(mapa, incluirPuertas = true) {
+  const obstaculos = [...mapa.paredes];
+
+  if (incluirPuertas) {
+    obstaculos.push(...mapa.puertas.filter((puerta) => !puerta.abierta));
+  }
+
+  return obstaculos;
 }
 
 /**
  * Devuelve todos los obstáculos sólidos que se solapan con un rectángulo.
  * @param {Rectangulo} rectangulo
  * @param {Mapa} mapa
+ * @param {boolean} incluirPuertas - False para ignorar las puertas.
  * @returns {Rectangulo[]}
  */
-export function obtenerColisiones(rectangulo, mapa) {
-  return obtenerObstaculos(mapa).filter((obstaculo) =>
+export function obtenerColisiones(rectangulo, mapa, incluirPuertas = true) {
+  return obtenerObstaculos(mapa, incluirPuertas).filter((obstaculo) =>
     seSolapan(rectangulo, obstaculo)
   );
 }
@@ -60,9 +66,10 @@ export function obtenerColisiones(rectangulo, mapa) {
  * Indica si un rectángulo sale del mapa o toca un obstáculo.
  * @param {Rectangulo} rectangulo
  * @param {Mapa} mapa
+ * @param {boolean} incluirPuertas - False para ignorar las puertas.
  * @returns {boolean}
  */
-export function chocaConObstaculo(rectangulo, mapa) {
+export function chocaConObstaculo(rectangulo, mapa, incluirPuertas = true) {
   const fueraDelMapa =
     rectangulo.x < LIMITE_INICIAL_MAPA ||
     rectangulo.y < LIMITE_INICIAL_MAPA ||
@@ -73,5 +80,5 @@ export function chocaConObstaculo(rectangulo, mapa) {
     return true;
   }
 
-  return obtenerColisiones(rectangulo, mapa).length > 0;
+  return obtenerColisiones(rectangulo, mapa, incluirPuertas).length > 0;
 }

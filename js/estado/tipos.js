@@ -36,6 +36,7 @@
  * @property {boolean} estaEnSuelo - Indica si puede saltar.
  * @property {number} ultimoSueloEnMs - Último instante en que estuvo apoyado (coyote time).
  * @property {number} ultimoSaltoEnMs - Instante del último salto (evita doble salto en el apex).
+ * @property {{inicioMs: number, duracionMs: number, direccion: Vector}|null} dashEnCurso - Dash en progreso con su perfil sinusoidal.
  * @property {number} ralentizadoHastaMs - Fin del efecto de ralentización.
  * @property {Object.<string, Habilidad>} habilidades - Habilidades disponibles.
  */

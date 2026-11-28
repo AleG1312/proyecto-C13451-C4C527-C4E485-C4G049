@@ -40,6 +40,7 @@ export const estadoPartida = {
       estaEnSuelo: true,
       ultimoSueloEnMs: 0,
       ultimoSaltoEnMs: 0,
+      dashEnCurso: null,
       ralentizadoHastaMs: 0,
       habilidades: {
         dash: {
@@ -61,6 +62,7 @@ export const estadoPartida = {
       estaEnSuelo: true,
       ultimoSueloEnMs: 0,
       ultimoSaltoEnMs: 0,
+      dashEnCurso: null,
       ralentizadoHastaMs: 0,
       habilidades: {
         disparo: {

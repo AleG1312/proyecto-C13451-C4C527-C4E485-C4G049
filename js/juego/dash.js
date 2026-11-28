@@ -7,9 +7,9 @@ import { estaDisponible, iniciarRecarga } from "./recargas.js";
 /** @typedef {import("../estado/tipos.js").Mapa} Mapa */
 /** @typedef {import("../estado/tipos.js").EstadoPartida} EstadoPartida */
 
-// Distancia total del dash y tamaño de cada paso de comprobación.
+// Distancia total del dash y duración del efecto.
 const DISTANCIA_DASH_PX = 160;
-const PASO_DASH_PX = 8;
+const DURACION_DASH_MS = 250;
 
 /**
  * Calcula la dirección del dash según las teclas activas del corredor.
@@ -30,12 +30,26 @@ function obtenerDireccionDash(teclas) {
 }
 
 /**
- * Mueve al corredor en un solo eje si no choca con nada.
+ * Velocidad instantánea del dash en el progreso indicado (0 a 1).
+ * Perfil sinusoidal: cero al inicio y al final, máxima a la mitad. La
+ * constante π/2 hace que la integral de 0 a 1 valga 1, así que el dash
+ * recorre exactamente DISTANCIA_DASH_PX en DURACION_DASH_MS.
+ * @param {number} progreso - Fracción de la duración transcurrida (0 a 1).
+ * @returns {number} Velocidad en píxeles por milisegundo.
+ */
+function velocidadDash(progreso) {
+  const factor = Math.sin(Math.PI * progreso);
+  return (DISTANCIA_DASH_PX * Math.PI / (2 * DURACION_DASH_MS)) * factor;
+}
+
+/**
+ * Mueve al corredor en un eje durante el dash si no choca con una pared.
+ * Las puertas se ignoran: durante el dash funcionan como aire.
  * @param {Jugador} corredor
  * @param {"x"|"y"} eje
  * @param {number} paso
  * @param {Mapa} mapa
- * @returns {boolean} Indica si logró moverse.
+ * @returns {boolean} Indica si logró moverse en ese eje.
  */
 function avanzarEnEje(corredor, eje, paso, mapa) {
   if (paso === 0) {
@@ -45,7 +59,7 @@ function avanzarEnEje(corredor, eje, paso, mapa) {
   const caja = obtenerRectangulo(corredor);
   caja[eje] += paso;
 
-  if (chocaConObstaculo(caja, mapa)) {
+  if (chocaConObstaculo(caja, mapa, false)) {
     return false;
   }
 
@@ -54,64 +68,92 @@ function avanzarEnEje(corredor, eje, paso, mapa) {
 }
 
 /**
- * Avanza al corredor por pasos, revisando cada eje por separado para que
- * un choque vertical (como el suelo) no detenga el avance horizontal.
+ * Avanza el dash en curso un cuadro, según el perfil sinusoidal del tiempo.
+ * Si choca con una pared en ambos ejes, el dash se corta.
  * @param {Jugador} corredor
- * @param {Vector} direccion
+ * @param {number} ahoraMs
+ * @param {number} deltaMs
  * @param {Mapa} mapa
- * @returns {boolean} Indica si el corredor se movió.
  */
-function desplazarCorredor(corredor, direccion, mapa) {
-  let seMovio = false;
+function avanzarDash(corredor, ahoraMs, deltaMs, mapa) {
+  const dash = corredor.dashEnCurso;
 
-  for (let recorrido = 0; recorrido < DISTANCIA_DASH_PX; recorrido += PASO_DASH_PX) {
-    const avanzoX = avanzarEnEje(corredor, "x", direccion.x * PASO_DASH_PX, mapa);
-    const avanzoY = avanzarEnEje(corredor, "y", direccion.y * PASO_DASH_PX, mapa);
-    seMovio = seMovio || avanzoX || avanzoY;
-  }
-
-  return seMovio;
-}
-
-/**
- * Deja que la gravedad actúe si el dash tuvo componente vertical.
- * @param {Jugador} corredor
- * @param {Vector} direccion
- */
-function ajustarEstadoVertical(corredor, direccion) {
-  if (direccion.y === 0) {
+  if (dash === null) {
     return;
   }
 
-  corredor.estaEnSuelo = false;
-  corredor.velocidad.y = 0;
+  const progreso = (ahoraMs - dash.inicioMs) / dash.duracionMs;
+
+  if (progreso >= 1) {
+    corredor.dashEnCurso = null;
+    return;
+  }
+
+  const paso = velocidadDash(progreso) * deltaMs;
+  const movioX = avanzarEnEje(corredor, "x", dash.direccion.x * paso, mapa);
+  const movioY = avanzarEnEje(corredor, "y", dash.direccion.y * paso, mapa);
+
+  if (paso > 0 && !movioX && !movioY) {
+    corredor.dashEnCurso = null;
+    return;
+  }
+
+  // Si el dash tuvo componente vertical, el corredor queda en el aire.
+  if (dash.direccion.y !== 0) {
+    corredor.estaEnSuelo = false;
+    corredor.velocidad.y = 0;
+  }
 }
 
 /**
- * Ejecuta el dash solicitado si la recarga terminó y hay dirección.
- * @param {EstadoPartida} estado
+ * Inicia un dash con la dirección indicada y gasta su recarga.
+ * @param {Jugador} corredor
+ * @param {Vector} direccion
  * @param {number} ahoraMs
  */
-export function actualizarDash(estado, ahoraMs) {
+function iniciarDash(corredor, direccion, ahoraMs) {
+  corredor.dashEnCurso = {
+    inicioMs: ahoraMs,
+    duracionMs: DURACION_DASH_MS,
+    direccion,
+  };
+
+  if (direccion.y !== 0) {
+    corredor.estaEnSuelo = false;
+    corredor.velocidad.y = 0;
+  }
+
+  iniciarRecarga(corredor.habilidades.dash, ahoraMs);
+}
+
+/**
+ * Atiende la solicitud de dash e impulsa al corredor mientras el dash está
+ * activo, con aceleración sinusoidal. Las puertas no frenan el dash.
+ * @param {EstadoPartida} estado
+ * @param {number} ahoraMs
+ * @param {number} deltaMs
+ */
+export function actualizarDash(estado, ahoraMs, deltaMs) {
+  const corredor = estado.jugadores.corredor;
+
+  if (corredor.dashEnCurso !== null) {
+    avanzarDash(corredor, ahoraMs, deltaMs, estado.mapa);
+    estado.entradas.dashSolicitado = false;
+    return;
+  }
+
   if (!estado.entradas.dashSolicitado) {
     return;
   }
 
   estado.entradas.dashSolicitado = false;
 
-  const corredor = estado.jugadores.corredor;
-  const habilidadDash = corredor.habilidades.dash;
   const direccion = obtenerDireccionDash(estado.entradas.teclasPresionadas);
 
-  if (direccion === null || !estaDisponible(habilidadDash, ahoraMs)) {
+  if (direccion === null ||
+      !estaDisponible(corredor.habilidades.dash, ahoraMs)) {
     return;
   }
 
-  // Si no pudo moverse (por ejemplo, hacia el suelo) no gasta la recarga.
-  if (!desplazarCorredor(corredor, direccion, estado.mapa)) {
-    return;
-  }
-
-  ajustarEstadoVertical(corredor, direccion);
-  iniciarRecarga(habilidadDash, ahoraMs);
+  iniciarDash(corredor, direccion, ahoraMs);
 }

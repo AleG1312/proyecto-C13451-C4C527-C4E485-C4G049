@@ -74,6 +74,7 @@ export function prepararSiguienteRonda(estado) {
     jugador.estaEnSuelo = true;
     jugador.ultimoSueloEnMs = 0;
     jugador.ultimoSaltoEnMs = 0;
+    jugador.dashEnCurso = null;
 
     Object.values(jugador.habilidades).forEach((habilidad) => {
       habilidad.disponibleDesdeMs = 0;

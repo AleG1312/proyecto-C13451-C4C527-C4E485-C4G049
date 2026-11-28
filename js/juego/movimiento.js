@@ -110,9 +110,14 @@ function expulsarHorizontal(jugador, colisiones) {
  * Coloca al jugador junto al borde del obstáculo según su dirección horizontal.
  * @param {Jugador} jugador
  * @param {Mapa} mapa
+ * @param {boolean} incluirPuertas - False durante un dash (las puertas son aire).
  */
-function resolverColisionHorizontal(jugador, mapa) {
-  const colisiones = obtenerColisiones(obtenerRectangulo(jugador), mapa);
+function resolverColisionHorizontal(jugador, mapa, incluirPuertas) {
+  const colisiones = obtenerColisiones(
+    obtenerRectangulo(jugador),
+    mapa,
+    incluirPuertas,
+  );
 
   if (colisiones.length === 0) {
     return;
@@ -133,11 +138,12 @@ function resolverColisionHorizontal(jugador, mapa) {
  * @param {Jugador} jugador
  * @param {number} deltaSegundos
  * @param {Mapa} mapa
+ * @param {boolean} incluirPuertas - False durante un dash.
  */
-function moverHorizontal(jugador, deltaSegundos, mapa) {
+function moverHorizontal(jugador, deltaSegundos, mapa, incluirPuertas) {
   jugador.posicion.x += jugador.velocidad.x * deltaSegundos;
   limitarHorizontalmente(jugador, mapa);
-  resolverColisionHorizontal(jugador, mapa);
+  resolverColisionHorizontal(jugador, mapa, incluirPuertas);
   limitarHorizontalmente(jugador, mapa);
 }
 
@@ -159,10 +165,11 @@ function entroPorArriba(caja, obstaculo) {
  * Al caer se apoya encima; al subir se golpea la cabeza debajo.
  * @param {Jugador} jugador
  * @param {Mapa} mapa
+ * @param {boolean} incluirPuertas - False durante un dash.
  */
-function resolverColisionVertical(jugador, mapa) {
+function resolverColisionVertical(jugador, mapa, incluirPuertas) {
   const caja = obtenerRectangulo(jugador);
-  const colisiones = obtenerColisiones(caja, mapa);
+  const colisiones = obtenerColisiones(caja, mapa, incluirPuertas);
 
   if (colisiones.length === 0) {
     jugador.estaEnSuelo = false;
@@ -228,15 +235,16 @@ function resolverApoyoPlataformas(jugador, mapa, piesAntes, ignorarPlataformas) 
  * @param {number} deltaSegundos
  * @param {Mapa} mapa
  * @param {boolean} ignorarPlataformas - True cuando se presiona el botón de abajo.
+ * @param {boolean} incluirPuertas - False durante un dash.
  */
-function moverVertical(jugador, deltaSegundos, mapa, ignorarPlataformas) {
+function moverVertical(jugador, deltaSegundos, mapa, ignorarPlataformas, incluirPuertas) {
   const piesAntes = jugador.posicion.y + jugador.alto;
   jugador.posicion.y += jugador.velocidad.y * deltaSegundos;
   jugador.posicion.y = Math.max(
     0,
     Math.min(jugador.posicion.y, mapa.alto - jugador.alto),
   );
-  resolverColisionVertical(jugador, mapa);
+  resolverColisionVertical(jugador, mapa, incluirPuertas);
 
   if (jugador.velocidad.y >= 0) {
     resolverApoyoPlataformas(jugador, mapa, piesAntes, ignorarPlataformas);
@@ -277,12 +285,14 @@ function moverJugador(
 
   // Al presionar abajo todas las plataformas se ignoran (se pueden descender).
   const ignorarPlataformas = teclas.has(controles.descenso);
+  // Durante un dash las puertas se comportan como aire.
+  const incluirPuertas = jugador.dashEnCurso === null;
 
   intentarSaltar(jugador, saltoSolicitado, ahoraMs);
   jugador.velocidad.y += GRAVEDAD * deltaSegundos;
 
-  moverHorizontal(jugador, deltaSegundos, mapa);
-  moverVertical(jugador, deltaSegundos, mapa, ignorarPlataformas);
+  moverHorizontal(jugador, deltaSegundos, mapa, incluirPuertas);
+  moverVertical(jugador, deltaSegundos, mapa, ignorarPlataformas, incluirPuertas);
 
   // Se registra el último instante apoyado para el coyote time.
   if (jugador.estaEnSuelo) {
