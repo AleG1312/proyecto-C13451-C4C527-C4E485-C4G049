@@ -38,6 +38,8 @@ export const estadoPartida = {
       alto: ALTO_JUGADOR_PX,
       apariencia: { imagen: "assets/creeper-azul.jpg" },
       estaEnSuelo: true,
+      ultimoSueloEnMs: 0,
+      ultimoSaltoEnMs: 0,
       ralentizadoHastaMs: 0,
       habilidades: {
         dash: {
@@ -57,6 +59,8 @@ export const estadoPartida = {
       alto: ALTO_JUGADOR_PX,
       apariencia: { imagen: "assets/creeper-verde.jpg" },
       estaEnSuelo: true,
+      ultimoSueloEnMs: 0,
+      ultimoSaltoEnMs: 0,
       ralentizadoHastaMs: 0,
       habilidades: {
         disparo: {

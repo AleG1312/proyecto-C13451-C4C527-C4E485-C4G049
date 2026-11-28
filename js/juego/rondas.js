@@ -72,6 +72,8 @@ export function prepararSiguienteRonda(estado) {
     jugador.velocidad = { x: 0, y: 0 };
     jugador.ralentizadoHastaMs = 0;
     jugador.estaEnSuelo = true;
+    jugador.ultimoSueloEnMs = 0;
+    jugador.ultimoSaltoEnMs = 0;
 
     Object.values(jugador.habilidades).forEach((habilidad) => {
       habilidad.disponibleDesdeMs = 0;

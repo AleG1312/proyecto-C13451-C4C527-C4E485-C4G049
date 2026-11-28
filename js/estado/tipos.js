@@ -34,6 +34,8 @@
  * @property {number} alto - Alto de la zona de colisión.
  * @property {{imagen: string}} apariencia - Recurso visual del personaje.
  * @property {boolean} estaEnSuelo - Indica si puede saltar.
+ * @property {number} ultimoSueloEnMs - Último instante en que estuvo apoyado (coyote time).
+ * @property {number} ultimoSaltoEnMs - Instante del último salto (evita doble salto en el apex).
  * @property {number} ralentizadoHastaMs - Fin del efecto de ralentización.
  * @property {Object.<string, Habilidad>} habilidades - Habilidades disponibles.
  */

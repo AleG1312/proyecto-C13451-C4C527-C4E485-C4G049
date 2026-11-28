@@ -11,6 +11,11 @@ const VELOCIDAD_HORIZONTAL = 240;
 const GRAVEDAD = 1400;
 const ALTURA_SALTO_EN_TAMANOS = 2.5;
 
+// Milisegundos extra para saltar después de dejar el suelo (coyote time).
+// También exige que el último apoyo haya ocurrido al menos COYOTE_TIME_MS
+// después del último salto, para no permitir un doble salto en el apex.
+const COYOTE_TIME_MS = 50;
+
 /**
  * Obtiene la dirección horizontal indicada por las teclas activas.
  * @param {Set<string>} teclas
@@ -23,12 +28,34 @@ function obtenerDireccion(teclas, controles) {
 }
 
 /**
- * Aplica el salto si el jugador está apoyado sobre una superficie.
+ * Indica si el jugador puede saltar ahora: estando apoyado, o dentro del
+ * coyote time (50ms desde el último apoyo), siempre que ese apoyo haya
+ * ocurrido al menos 50ms después del último salto (evita el doble salto
+ * en el apex, donde la velocidad vertical pasa por cero).
+ * @param {Jugador} jugador
+ * @param {number} ahoraMs
+ * @returns {boolean}
+ */
+function puedeSaltar(jugador, ahoraMs) {
+  if (jugador.estaEnSuelo) {
+    return true;
+  }
+
+  const dentroDeCoyote = ahoraMs - jugador.ultimoSueloEnMs <= COYOTE_TIME_MS;
+  const apoyoLejosDelUltimoSalto = ahoraMs - jugador.ultimoSaltoEnMs >=
+    COYOTE_TIME_MS;
+
+  return dentroDeCoyote && apoyoLejosDelUltimoSalto;
+}
+
+/**
+ * Aplica el salto si el jugador puede saltar (suelo o coyote time).
  * @param {Jugador} jugador
  * @param {boolean} saltoSolicitado
+ * @param {number} ahoraMs
  */
-function intentarSaltar(jugador, saltoSolicitado) {
-  if (!saltoSolicitado || !jugador.estaEnSuelo) {
+function intentarSaltar(jugador, saltoSolicitado, ahoraMs) {
+  if (!saltoSolicitado || !puedeSaltar(jugador, ahoraMs)) {
     return;
   }
 
@@ -36,6 +63,7 @@ function intentarSaltar(jugador, saltoSolicitado) {
   const alturaSalto = jugador.alto * ALTURA_SALTO_EN_TAMANOS;
   jugador.velocidad.y = -Math.sqrt(2 * GRAVEDAD * alturaSalto);
   jugador.estaEnSuelo = false;
+  jugador.ultimoSaltoEnMs = ahoraMs;
 }
 
 /**
@@ -232,6 +260,7 @@ function moverVertical(jugador, deltaSegundos, mapa, ignorarPlataformas) {
  * @param {number} deltaSegundos
  * @param {Mapa} mapa
  * @param {number} factorVelocidad
+ * @param {number} ahoraMs
  */
 function moverJugador(
   jugador,
@@ -241,6 +270,7 @@ function moverJugador(
   deltaSegundos,
   mapa,
   factorVelocidad,
+  ahoraMs,
 ) {
   const direccion = obtenerDireccion(teclas, controles);
   jugador.velocidad.x = direccion * VELOCIDAD_HORIZONTAL * factorVelocidad;
@@ -248,11 +278,16 @@ function moverJugador(
   // Al presionar abajo todas las plataformas se ignoran (se pueden descender).
   const ignorarPlataformas = teclas.has(controles.descenso);
 
-  intentarSaltar(jugador, saltoSolicitado);
+  intentarSaltar(jugador, saltoSolicitado, ahoraMs);
   jugador.velocidad.y += GRAVEDAD * deltaSegundos;
 
   moverHorizontal(jugador, deltaSegundos, mapa);
   moverVertical(jugador, deltaSegundos, mapa, ignorarPlataformas);
+
+  // Se registra el último instante apoyado para el coyote time.
+  if (jugador.estaEnSuelo) {
+    jugador.ultimoSueloEnMs = ahoraMs;
+  }
 }
 
 /**
@@ -275,6 +310,7 @@ export function actualizarMovimiento(estado, deltaMs) {
       deltaSegundos,
       estado.mapa,
       obtenerFactorVelocidad(jugador, ahoraMs),
+      ahoraMs,
     );
 
     // El intento se consume aunque el personaje estuviera en el aire.
