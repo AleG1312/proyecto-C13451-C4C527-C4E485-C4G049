@@ -73,7 +73,7 @@
  * @property {"corredor"|"atrapador"|null} ganadorPartida
  * @property {boolean} finalizacionManual - Indica si se terminó desde la pausa.
  * @property {{tipo: "exito"|"error"|"informacion"|null, mensaje: string}} realimentacion
- * @property {{teclasPresionadas: Set<string>, saltosSolicitados: {corredor: boolean, atrapador: boolean}, puntero: Vector, disparoSolicitado: boolean}} entradas
+ * @property {{teclasPresionadas: Set<string>, saltosSolicitados: {corredor: number|null, atrapador: number|null}, puntero: Vector, disparoSolicitado: boolean}} entradas
  */
 
 // Este archivo solo documenta tipos y no ejecuta comportamiento.

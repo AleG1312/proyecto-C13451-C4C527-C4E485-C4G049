@@ -15,10 +15,16 @@ const DESACELERACION_HORIZONTAL = 6000;
 const GRAVEDAD = 1400;
 const ALTURA_SALTO_EN_TAMANOS = 2.5;
 
-// Milisegundos extra para saltar después de dejar el suelo (coyote time).
-// También exige que el último apoyo haya ocurrido al menos COYOTE_TIME_MS
+// Ventana de n ms para coyote time: permite saltar hasta n ms después de dejar 
+// el suelo, y guarda un intento de salto hasta n ms antes de tocar el suelo. 
+// También exige que el último apoyo haya ocurrido al menos COYOTE_TIME_MS 
 // después del último salto, para no permitir un doble salto en el apex.
-const COYOTE_TIME_MS = 50;
+const COYOTE_TIME_MS = 75;
+
+// Ventana de n ms para jump buffering: Cada salto se toma como una ventana de 
+// tiempo en la cual, si el jugador no está tocando el salto, tiene n ms para 
+// tocar el suelo y saltar automáticamente
+const JUMP_BUFF_MS = 125;
 
 /**
  * Obtiene la dirección horizontal indicada por las teclas activas.
@@ -83,13 +89,20 @@ function puedeSaltar(jugador, ahoraMs) {
 }
 
 /**
- * Aplica el salto si el jugador puede saltar (suelo o coyote time).
+ * Aplica el salto si hay un intento dentro de la ventana de buffering
+ * (JUMP_BUFF_MS) y el jugador puede saltar ahora (suelo o coyote time).
  * @param {Jugador} jugador
- * @param {boolean} saltoSolicitado
+ * @param {number|null} solicitudSaltoEnMs - Instante en que se presionó salto.
  * @param {number} ahoraMs
  */
-function intentarSaltar(jugador, saltoSolicitado, ahoraMs) {
-  if (!saltoSolicitado || !puedeSaltar(jugador, ahoraMs)) {
+function intentarSaltar(jugador, solicitudSaltoEnMs, ahoraMs) {
+  if (solicitudSaltoEnMs === null) {
+    return;
+  }
+
+  const dentroDeBuffer = ahoraMs - solicitudSaltoEnMs <= JUMP_BUFF_MS;
+
+  if (!dentroDeBuffer || !puedeSaltar(jugador, ahoraMs)) {
     return;
   }
 
@@ -298,7 +311,7 @@ function moverVertical(jugador, deltaSegundos, mapa, ignorarPlataformas, incluir
  * @param {Jugador} jugador
  * @param {{izquierda: string, derecha: string}} controles
  * @param {Set<string>} teclas
- * @param {boolean} saltoSolicitado
+ * @param {number|null} solicitudSaltoEnMs - Instante del último intento de salto.
  * @param {number} deltaSegundos
  * @param {Mapa} mapa
  * @param {number} factorVelocidad
@@ -308,7 +321,7 @@ function moverJugador(
   jugador,
   controles,
   teclas,
-  saltoSolicitado,
+  solicitudSaltoEnMs,
   deltaSegundos,
   mapa,
   factorVelocidad,
@@ -322,7 +335,7 @@ function moverJugador(
   // Durante un dash las puertas se comportan como aire.
   const incluirPuertas = jugador.dashEnCurso === null;
 
-  intentarSaltar(jugador, saltoSolicitado, ahoraMs);
+  intentarSaltar(jugador, solicitudSaltoEnMs, ahoraMs);
   jugador.velocidad.y += GRAVEDAD * deltaSegundos;
 
   moverHorizontal(jugador, deltaSegundos, mapa, incluirPuertas);
@@ -345,19 +358,24 @@ export function actualizarMovimiento(estado, deltaMs) {
 
   for (const rol of ["corredor", "atrapador"]) {
     const jugador = estado.jugadores[rol];
+    const solicitud = estado.entradas.saltosSolicitados[rol];
 
     moverJugador(
       jugador,
       CONTROLES[rol],
       estado.entradas.teclasPresionadas,
-      estado.entradas.saltosSolicitados[rol],
+      solicitud,
       deltaSegundos,
       estado.mapa,
       obtenerFactorVelocidad(jugador, ahoraMs),
       ahoraMs,
     );
 
-    // El intento se consume aunque el personaje estuviera en el aire.
-    estado.entradas.saltosSolicitados[rol] = false;
+    // El intento se consume si ya saltó o si expiró la ventana de buffering.
+    const expiro = solicitud !== null && ahoraMs - solicitud > COYOTE_TIME_MS;
+
+    if (jugador.ultimoSaltoEnMs === ahoraMs || expiro) {
+      estado.entradas.saltosSolicitados[rol] = null;
+    }
   }
 }

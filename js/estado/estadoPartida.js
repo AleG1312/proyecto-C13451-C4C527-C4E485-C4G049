@@ -113,8 +113,8 @@ export const estadoPartida = {
   entradas: {
     teclasPresionadas: new Set(),
     saltosSolicitados: {
-      corredor: false,
-      atrapador: false,
+      corredor: null,
+      atrapador: null,
     },
     puntero: { x: 0, y: 0 },
     disparoSolicitado: false,

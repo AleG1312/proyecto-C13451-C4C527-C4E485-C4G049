@@ -12,8 +12,8 @@ export function guardarEstadoPartida(estado) {
     entradas: {
       teclasPresionadas: [],
       saltosSolicitados: {
-        corredor: false,
-        atrapador: false,
+        corredor: null,
+        atrapador: null,
       },
       puntero: { ...estado.entradas.puntero },
       disparoSolicitado: false,
@@ -46,8 +46,8 @@ export function restaurarEstadoPartida(estado) {
     Object.assign(estado, estadoGuardado);
     estado.entradas.teclasPresionadas = new Set();
     estado.entradas.saltosSolicitados = {
-      corredor: false,
-      atrapador: false,
+      corredor: null,
+      atrapador: null,
     };
     estado.entradas.disparoSolicitado = false;
     return true;
