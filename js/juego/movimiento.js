@@ -1,3 +1,8 @@
+// Módulo de movimiento: física por ejes de ambos jugadores (gravedad,
+// aceleración y fricción horizontal, salto con coyote time y jump buffering
+// de 50ms, plataformas de un solo sentido con descenso) y colisión con
+// paredes y puertas.
+
 import { CONTROLES } from "../entrada/controles.js";
 import { obtenerColisiones, obtenerRectangulo } from "./colisiones.js";
 import { obtenerFactorVelocidad } from "./recargas.js";

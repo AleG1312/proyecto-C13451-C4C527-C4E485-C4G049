@@ -1,3 +1,7 @@
+// Módulo de colisiones: conversión de jugadores a rectángulos, detección de
+// solapamiento y obstáculos sólidos del mapa (paredes y puertas cerradas; las
+// plataformas no bloquean y el dash puede ignorar las puertas).
+
 /** @typedef {import("../estado/tipos.js").Rectangulo} Rectangulo */
 /** @typedef {import("../estado/tipos.js").Jugador} Jugador */
 /** @typedef {import("../estado/tipos.js").Mapa} Mapa */

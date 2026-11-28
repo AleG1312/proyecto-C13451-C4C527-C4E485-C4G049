@@ -1,3 +1,7 @@
+// Módulo del mapa: define el layout del escenario en una cuadrícula de 24x12
+// celdas y construye las paredes, plataformas, puertas y las posiciones
+// iniciales de ambos jugadores a partir de él.
+
 /** @typedef {import("../estado/tipos.js").Mapa} Mapa */
 /** @typedef {import("../estado/tipos.js").Rectangulo} Rectangulo */
 /** @typedef {import("../estado/tipos.js").Puerta} Puerta */

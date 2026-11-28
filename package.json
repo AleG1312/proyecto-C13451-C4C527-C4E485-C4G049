@@ -5,6 +5,7 @@
   "description": "Proyecto final del curso CI-0137 Desarrollo de Aplicaciones Web.",
   "scripts": {
     "lint:css": "stylelint \"**/*.css\" --allow-empty-input",
+    "test": "node tests/juego.test.mjs",
     "iconos": "node scripts/generar-iconos.mjs"
   },
   "devDependencies": {
