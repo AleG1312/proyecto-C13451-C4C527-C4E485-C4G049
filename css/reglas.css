@@ -2,7 +2,6 @@
 
 /* Medidas propias de esta pantalla. */
 :root {
-  --reglas-tamano-numero: 2.5rem;
   --reglas-ancho-tecla: 10.5rem;
   --reglas-duracion-entrada: 400ms;
 }
@@ -38,41 +37,21 @@ main > section > h2 {
   text-align: center;
 }
 
-/* Lista de reglas con el número dentro de un círculo rojo. */
+/* Lista de reglas sin numeración: cada tema se separa con un subtítulo
+   subrayado, igual que los de la sección de controles. */
 .reglas {
-  display: grid;
-  gap: var(--espacio-md);
-  margin: var(--espacio-md) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
-  counter-reset: regla;
-}
-
-.reglas__item {
-  display: grid;
-  grid-template-columns: var(--reglas-tamano-numero) minmax(0, 1fr);
-  gap: var(--espacio-xs) var(--espacio-sm);
-  align-items: center;
-  counter-increment: regla;
-}
-
-.reglas__item::before {
-  content: counter(regla) ".";
-  display: grid;
-  place-items: center;
-  height: var(--reglas-tamano-numero);
-  border-radius: 50%;
-  background-color: var(--color-primario);
-  font-weight: bold;
 }
 
 .reglas__item h3 {
-  margin: 0;
+  margin: var(--espacio-md) 0 var(--espacio-sm);
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid var(--color-secundario);
 }
 
-/* La descripción ocupa todo el ancho, debajo del número y el título. */
 .reglas__item p {
-  grid-column: 1 / -1;
   margin: 0;
 }
 

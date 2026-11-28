@@ -8,9 +8,8 @@ import { notificar } from "../estado/realimentacion.js";
 /** @typedef {import("../estado/tipos.js").Mapa} Mapa */
 /** @typedef {import("../estado/tipos.js").EstadoPartida} EstadoPartida */
 
-// Duración de la ralentización al acertar y al fallar.
+// Duración de la ralentización del corredor al recibir un disparo.
 const RALENTIZACION_CORREDOR_MS = 2000;
-const RALENTIZACION_ATRAPADOR_MS = 800;
 
 /**
  * Calcula el centro del jugador, usado como origen del disparo.
@@ -89,7 +88,7 @@ function distanciaHastaPared(origen, direccion, mapa) {
 }
 
 /**
- * Resuelve un disparo solicitado y aplica la ralentización correspondiente.
+ * Resuelve un disparo solicitado; si acierta, ralentiza al corredor.
  * @param {EstadoPartida} estado
  * @param {number} ahoraMs
  */
@@ -126,7 +125,6 @@ export function actualizarDisparo(estado, ahoraMs) {
     ralentizar(corredor, ahoraMs, RALENTIZACION_CORREDOR_MS);
     notificar(estado, "disparo-acierto");
   } else {
-    ralentizar(atrapador, ahoraMs, RALENTIZACION_ATRAPADOR_MS);
     notificar(estado, "disparo-fallo");
   }
 

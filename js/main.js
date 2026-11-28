@@ -95,6 +95,8 @@ async function iniciarJuego() {
 
   if (habiaPartida && estadoPartida.fase === "fin-ronda") {
     prepararSiguienteRonda(estadoPartida);
+    // Se guarda ya la ronda nueva: si se recarga la página, no se salta otra.
+    guardarEstadoPartida(estadoPartida);
   }
 
   const menuPausa = configurarMenuPausa(

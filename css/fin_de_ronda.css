@@ -266,6 +266,16 @@ body > footer p {
   text-align: center;
 }
 
+/* Debajo del ganador, una línea que explica cómo terminó la ronda. */
+.ganador--motivo {
+  margin-top: calc(-1 * var(--espacio-sm));
+  font-style: italic;
+}
+
+.ganador--motivo:empty {
+  display: none;
+}
+
 /* El menú de acciones queda centrado y la acción principal usa el rojo y el
    tamaño del botón "Crear sala" de la pantalla de configuración. */
 nav ul {

@@ -88,7 +88,7 @@ export function actualizarMovimiento(estado, deltaMs) {
       deltaSegundos,
       estado.mapa.ancho,
       estado.mapa.alto,
-      obtenerFactorVelocidad(jugador, estado.tiempo.ahoraMs),
+      obtenerFactorVelocidad(jugador, estado.tiempo.transcurridoMs),
     );
 
     // El intento se consume aunque el personaje estuviera en el aire.

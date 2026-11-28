@@ -21,16 +21,18 @@ const instanteFinalMs = Date.now() + DURACION_ESPERA_MS;
 let partidaIniciada = false;
 let intervaloCuentaRegresiva;
 
-// Conserva las opciones recibidas desde la configuración de sala.
+// Conserva las opciones recibidas desde la configuración de sala. Si la URL
+// no trae opciones (por ejemplo, desde "Jugar de nuevo"), se mantienen las
+// últimas guardadas.
 const parametros = new URLSearchParams(window.location.search);
-const configuracionValida = guardarConfiguracionPartida(
+guardarConfiguracionPartida(
   Number(parametros.get("rondas")),
   Number(parametros.get("duracion")),
 );
 
-if (configuracionValida) {
-  eliminarEstadoPartida();
-}
+// La sala siempre abre una partida nueva: una partida abandonada a medias
+// no debe continuar con su configuración anterior.
+eliminarEstadoPartida();
 
 /** Abre la pantalla de partida una sola vez. */
 function iniciarPartida() {
