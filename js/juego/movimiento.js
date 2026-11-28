@@ -6,8 +6,12 @@ import { obtenerFactorVelocidad } from "./recargas.js";
 /** @typedef {import("../estado/tipos.js").Mapa} Mapa */
 /** @typedef {import("../estado/tipos.js").Rectangulo} Rectangulo */
 
-// Valores compartidos para un movimiento uniforme en ambos personajes.
-const VELOCIDAD_HORIZONTAL = 240;
+// Valores compartidos para un movimiento con aceleración en ambos personajes.
+// Aceleración alta y fricción rígida para que el cambio de dirección no se
+// sienta deslizante.
+const VELOCIDAD_MAXIMA_HORIZONTAL = 240;
+const ACELERACION_HORIZONTAL = 4000;
+const DESACELERACION_HORIZONTAL = 6000;
 const GRAVEDAD = 1400;
 const ALTURA_SALTO_EN_TAMANOS = 2.5;
 
@@ -25,6 +29,36 @@ function obtenerDireccion(teclas, controles) {
   const izquierda = teclas.has(controles.izquierda) ? -1 : 0;
   const derecha = teclas.has(controles.derecha) ? 1 : 0;
   return izquierda + derecha;
+}
+
+/**
+ * Actualiza la velocidad horizontal con aceleración: con tecla presionada
+ * acelera hasta la velocidad máxima; sin tecla aplica fricción (una constante
+ * de realentización) hasta detenerse por completo.
+ * @param {Jugador} jugador
+ * @param {number} direccion - -1, 0 o 1 según las teclas activas.
+ * @param {number} deltaSegundos
+ * @param {number} factorVelocidad - Multiplicador por ralentización.
+ */
+function actualizarVelocidadHorizontal(jugador, direccion, deltaSegundos, factorVelocidad) {
+  const velocidadMaxima = VELOCIDAD_MAXIMA_HORIZONTAL * factorVelocidad;
+
+  if (direccion !== 0) {
+    jugador.velocidad.x += direccion * ACELERACION_HORIZONTAL * deltaSegundos;
+    jugador.velocidad.x = Math.max(
+      -velocidadMaxima,
+      Math.min(jugador.velocidad.x, velocidadMaxima),
+    );
+    return;
+  }
+
+  const reduccion = DESACELERACION_HORIZONTAL * deltaSegundos;
+
+  if (Math.abs(jugador.velocidad.x) <= reduccion) {
+    jugador.velocidad.x = 0;
+  } else {
+    jugador.velocidad.x -= Math.sign(jugador.velocidad.x) * reduccion;
+  }
 }
 
 /**
@@ -281,7 +315,7 @@ function moverJugador(
   ahoraMs,
 ) {
   const direccion = obtenerDireccion(teclas, controles);
-  jugador.velocidad.x = direccion * VELOCIDAD_HORIZONTAL * factorVelocidad;
+  actualizarVelocidadHorizontal(jugador, direccion, deltaSegundos, factorVelocidad);
 
   // Al presionar abajo todas las plataformas se ignoran (se pueden descender).
   const ignorarPlataformas = teclas.has(controles.descenso);
