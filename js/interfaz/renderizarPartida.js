@@ -1,3 +1,4 @@
+import { dibujarMapa } from "./dibujarMapa.js";
 import { dibujarHabilidades } from "./dibujarHabilidades.js";
 
 /**
@@ -33,6 +34,7 @@ export async function crearRenderizadorPartida(canvas, estado) {
 
   return function renderizarPartida() {
     contexto.clearRect(0, 0, canvas.width, canvas.height);
+    dibujarMapa(contexto, estado.mapa);
 
     Object.entries(estado.jugadores).forEach(([rol, jugador]) => {
       contexto.drawImage(

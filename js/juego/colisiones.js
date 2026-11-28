@@ -2,6 +2,9 @@
 /** @typedef {import("../estado/tipos.js").Jugador} Jugador */
 /** @typedef {import("../estado/tipos.js").Mapa} Mapa */
 
+// Los bordes del mapa actúan como límites infranqueables.
+const LIMITE_INICIAL_MAPA = 0;
+
 /**
  * Convierte la zona de colisión de un jugador en un rectángulo.
  * @param {Jugador} jugador
@@ -42,6 +45,18 @@ export function obtenerObstaculos(mapa) {
 }
 
 /**
+ * Devuelve todos los obstáculos sólidos que se solapan con un rectángulo.
+ * @param {Rectangulo} rectangulo
+ * @param {Mapa} mapa
+ * @returns {Rectangulo[]}
+ */
+export function obtenerColisiones(rectangulo, mapa) {
+  return obtenerObstaculos(mapa).filter((obstaculo) =>
+    seSolapan(rectangulo, obstaculo)
+  );
+}
+
+/**
  * Indica si un rectángulo sale del mapa o toca un obstáculo.
  * @param {Rectangulo} rectangulo
  * @param {Mapa} mapa
@@ -58,7 +73,5 @@ export function chocaConObstaculo(rectangulo, mapa) {
     return true;
   }
 
-  return obtenerObstaculos(mapa).some((obstaculo) =>
-    seSolapan(rectangulo, obstaculo),
-  );
+  return obtenerColisiones(rectangulo, mapa).length > 0;
 }

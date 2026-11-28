@@ -39,12 +39,12 @@
  */
 
 /**
- * Puerta que puede bloquear temporalmente el paso.
+ * Puerta que se abre cuando un jugador está cerca y, al alejarse el último,
+ * espera un contador antes de volver a cerrarse.
  * @typedef {Rectangulo & {
  *   id: string,
  *   abierta: boolean,
- *   cierraEnMs: number|null,
- *   abreEnMs: number|null
+ *   cierraEnMs: number|null
  * }} Puerta
  */
 

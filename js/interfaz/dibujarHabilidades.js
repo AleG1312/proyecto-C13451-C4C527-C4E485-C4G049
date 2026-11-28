@@ -7,27 +7,6 @@ const DURACION_TRAZO_MS = 120;
 const RADIO_IMPACTO_PX = 6;
 
 /**
- * Dibuja las puertas: rellenas si están cerradas, solo el borde si están abiertas.
- * @param {CanvasRenderingContext2D} contexto
- * @param {EstadoPartida} estado
- */
-function dibujarPuertas(contexto, estado) {
-  contexto.save();
-  contexto.fillStyle = "#6b3e1f";
-  contexto.strokeStyle = "#6b3e1f";
-
-  estado.mapa.puertas.forEach((puerta) => {
-    if (puerta.abierta) {
-      contexto.strokeRect(puerta.x, puerta.y, puerta.ancho, puerta.alto);
-    } else {
-      contexto.fillRect(puerta.x, puerta.y, puerta.ancho, puerta.alto);
-    }
-  });
-
-  contexto.restore();
-}
-
-/**
  * Cubre con un tinte azul a los jugadores ralentizados.
  * @param {CanvasRenderingContext2D} contexto
  * @param {EstadoPartida} estado
@@ -88,12 +67,12 @@ function dibujarDisparo(contexto, estado) {
 }
 
 /**
- * Dibuja puertas, ralentizaciones y disparo a partir del estado.
+ * Dibuja ralentizaciones y disparo a partir del estado.
+ * El mapa y las puertas los dibuja aparte el módulo dibujarMapa.
  * @param {CanvasRenderingContext2D} contexto
  * @param {EstadoPartida} estado
  */
 export function dibujarHabilidades(contexto, estado) {
-  dibujarPuertas(contexto, estado);
   dibujarRalentizacion(contexto, estado);
   dibujarDisparo(contexto, estado);
 }
