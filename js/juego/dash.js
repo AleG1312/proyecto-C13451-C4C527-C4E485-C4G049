@@ -1,6 +1,6 @@
 import { CONTROLES } from "../entrada/controles.js";
 import { chocaConObstaculo, obtenerRectangulo } from "./colisiones.js";
-import { estaDisponible, iniciarRecarga } from "./recargas.js";
+import { estaDisponible, estaRalentizado, iniciarRecarga } from "./recargas.js";
 
 /** @typedef {import("../estado/tipos.js").Vector} Vector */
 /** @typedef {import("../estado/tipos.js").Jugador} Jugador */
@@ -10,6 +10,9 @@ import { estaDisponible, iniciarRecarga } from "./recargas.js";
 // Distancia total del dash y duración del efecto.
 const DISTANCIA_DASH_PX = 160;
 const DURACION_DASH_MS = 250;
+
+// Si el corredor está ralentizado (le acertó el disparo), el dash rinde la mitad.
+const FACTOR_DASH_RALENTIZADO = 0.5;
 
 /**
  * Calcula la dirección del dash según las teclas activas del corredor.
@@ -89,7 +92,11 @@ function avanzarDash(corredor, ahoraMs, deltaMs, mapa) {
     return;
   }
 
-  const paso = velocidadDash(progreso) * deltaMs;
+  // Estar ralentizado reduce la aceleración del dash a la mitad.
+  const factorRalentizacion = estaRalentizado(corredor, ahoraMs)
+    ? FACTOR_DASH_RALENTIZADO
+    : 1;
+  const paso = velocidadDash(progreso) * deltaMs * factorRalentizacion;
   const movioX = avanzarEnEje(corredor, "x", dash.direccion.x * paso, mapa);
   const movioY = avanzarEnEje(corredor, "y", dash.direccion.y * paso, mapa);
 
