@@ -159,18 +159,60 @@ function resolverColisionVertical(jugador, mapa) {
 }
 
 /**
+ * Apoya al jugador sobre la primera plataforma que cruza cayendo.
+ * Las plataformas solo sostienen por arriba: al subir se atraviesan y,
+ * si el jugador presiona abajo, se ignoran todas para poder descender.
+ * @param {Jugador} jugador
+ * @param {Mapa} mapa
+ * @param {number} piesAntes - Borde inferior del jugador antes de moverse en Y.
+ * @param {boolean} ignorarPlataformas - True cuando se presiona el botón de abajo.
+ */
+function resolverApoyoPlataformas(jugador, mapa, piesAntes, ignorarPlataformas) {
+  if (ignorarPlataformas) {
+    return;
+  }
+
+  const caja = obtenerRectangulo(jugador);
+  let primera = null;
+
+  for (const plataforma of mapa.plataformas) {
+    const cruzoDesdeArriba = piesAntes <= plataforma.y &&
+      caja.y + caja.alto > plataforma.y;
+    const solapaEnX = caja.x < plataforma.x + plataforma.ancho &&
+      caja.x + caja.ancho > plataforma.x;
+
+    if (cruzoDesdeArriba && solapaEnX &&
+        (primera === null || plataforma.y < primera.y)) {
+      primera = plataforma;
+    }
+  }
+
+  if (primera !== null) {
+    jugador.posicion.y = primera.y - jugador.alto;
+    jugador.velocidad.y = 0;
+    jugador.estaEnSuelo = true;
+  }
+}
+
+/**
  * Mueve al jugador en Y y resuelve apoyos, choques de cabeza y el piso del mapa.
  * @param {Jugador} jugador
  * @param {number} deltaSegundos
  * @param {Mapa} mapa
+ * @param {boolean} ignorarPlataformas - True cuando se presiona el botón de abajo.
  */
-function moverVertical(jugador, deltaSegundos, mapa) {
+function moverVertical(jugador, deltaSegundos, mapa, ignorarPlataformas) {
+  const piesAntes = jugador.posicion.y + jugador.alto;
   jugador.posicion.y += jugador.velocidad.y * deltaSegundos;
   jugador.posicion.y = Math.max(
     0,
     Math.min(jugador.posicion.y, mapa.alto - jugador.alto),
   );
   resolverColisionVertical(jugador, mapa);
+
+  if (jugador.velocidad.y >= 0) {
+    resolverApoyoPlataformas(jugador, mapa, piesAntes, ignorarPlataformas);
+  }
 
   // El borde inferior del mapa también funciona como suelo.
   if (jugador.posicion.y + jugador.alto >= mapa.alto &&
@@ -203,11 +245,14 @@ function moverJugador(
   const direccion = obtenerDireccion(teclas, controles);
   jugador.velocidad.x = direccion * VELOCIDAD_HORIZONTAL * factorVelocidad;
 
+  // Al presionar abajo todas las plataformas se ignoran (se pueden descender).
+  const ignorarPlataformas = teclas.has(controles.descenso);
+
   intentarSaltar(jugador, saltoSolicitado);
   jugador.velocidad.y += GRAVEDAD * deltaSegundos;
 
   moverHorizontal(jugador, deltaSegundos, mapa);
-  moverVertical(jugador, deltaSegundos, mapa);
+  moverVertical(jugador, deltaSegundos, mapa, ignorarPlataformas);
 }
 
 /**
