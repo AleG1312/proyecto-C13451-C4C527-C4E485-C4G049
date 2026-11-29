@@ -137,6 +137,27 @@ body > footer p {
   height: clamp(1rem, 3vw, 1.5rem);
 }
 
+/* Realimentación de errores: la barra de una habilidad en recarga se
+   sacude y suena un "bzz", así que el aviso no depende del color. El
+   bloque prefers-reduced-motion de common.css apaga la sacudida. */
+.jugador__barra--sacudida {
+  animation: sacudir-barra 300ms ease-in-out;
+}
+
+@keyframes sacudir-barra {
+  25% {
+    transform: translateX(-0.4rem);
+  }
+
+  50% {
+    transform: translateX(0.4rem);
+  }
+
+  75% {
+    transform: translateX(-0.2rem);
+  }
+}
+
 /* Zona de jugadores abajo: un jugador a la izquierda y otro a la derecha,
    sobre la misma línea horizontal. */
 .jugadores {
@@ -247,6 +268,31 @@ body > footer p {
 
 .jugador p {
   margin: 0;
+}
+
+/* Cuadro pequeño que se superpone al juego mientras la ronda está pausada. */
+.modal-pausa {
+  width: min(90%, 24rem);
+  padding: var(--espacio-lg);
+  border: 2px solid var(--color-texto);
+  border-radius: var(--radio-borde);
+  color: var(--color-texto);
+  background-color: var(--color-superficie);
+}
+
+.modal-pausa__titulo {
+  margin-top: 0;
+  text-align: center;
+}
+
+.modal-pausa__opciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-sm);
+}
+
+.modal-pausa__opcion {
+  width: 100%;
 }
 
 /* Jugador 2 queda abajo a la derecha, con la imagen al lado contrario para

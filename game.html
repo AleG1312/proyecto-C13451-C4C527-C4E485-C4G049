@@ -29,14 +29,6 @@
     <main>
         <h1>Partida</h1>
 
-        <!-- Temporal hasta implementar funcionalidad real -->
-        <nav>
-            <ul>
-                <li><a href="./fin_de_ronda.html">Fin de ronda</a></li>
-                <li><a href="./fin_de_partida.html">Fin de partida</a></li>
-            </ul>
-        </nav>
-
         <section class="area-juego">
             <!-- Caja del canvas: fieldset con proporción adaptable de 960x540.
                  La leyenda "Ronda 1 de 3" interrumpe el borde superior, como
@@ -51,7 +43,7 @@
                         alt="Tiempo restante"
                         width="24"
                         height="24" />
-                    <time datetime="PT3M">3:00</time> min
+                    <time datetime="PT60S">1:00</time>
                 </p>
 
                 <canvas id="juego" width="960" height="540">
@@ -66,12 +58,12 @@
             <!-- Jugador 1 (abajo a la izquierda) -->
             <article class="jugador jugador--izquierda">
                 <div class="jugador__figura">
-                    <img src="assets/icono-usuario.svg"
-                        alt="Imagen de Chonetico"
+                    <img src="assets/creeper-azul.jpg"
+                        alt="Imagen del corredor Chonetico"
                         width="40"
                         height="40" />
                     <p class="jugador__rondas">
-                        <span class="visualmente-oculto">Rondas ganadas: </span>0
+                        <span class="visualmente-oculto">Rondas ganadas: </span><span id="puntaje-juego-corredor">0</span>
                     </p>
                 </div>
 
@@ -102,12 +94,12 @@
             <!-- Jugador 2 (abajo a la derecha) -->
             <article class="jugador jugador--derecha">
                 <div class="jugador__figura">
-                    <img src="assets/icono-usuario.svg"
-                        alt="Imagen de Filibustero"
+                    <img src="assets/creeper-verde.jpg"
+                        alt="Imagen del atrapador Filibustero"
                         width="40"
                         height="40" />
                     <p class="jugador__rondas">
-                        <span class="visualmente-oculto">Rondas ganadas: </span>0
+                        <span class="visualmente-oculto">Rondas ganadas: </span><span id="puntaje-juego-atrapador">0</span>
                     </p>
                 </div>
 
@@ -137,11 +129,25 @@
         </section>
     </main>
 
+    <dialog class="modal-pausa" id="modal-pausa" aria-labelledby="modal-pausa-titulo">
+        <h2 class="modal-pausa__titulo" id="modal-pausa-titulo">Pausa</h2>
+        <div class="modal-pausa__opciones">
+            <button class="boton-principal modal-pausa__opcion"
+                type="button" data-accion="reanudar">Reanudar partida</button>
+            <button class="boton-principal modal-pausa__opcion"
+                type="button" data-accion="menu">Volver al menú principal</button>
+            <button class="boton-principal modal-pausa__opcion"
+                type="button" data-accion="finalizar">Finalizar la partida</button>
+        </div>
+    </dialog>
+
     <footer>
         <p><small>© <time datetime="2026">2026</time> National Campaign.
             Proyecto del curso <abbr title="Desarrollo de Aplicaciones Web">CI-0137</abbr>,
             <abbr title="Universidad de Costa Rica">UCR</abbr>.</small></p>
     </footer>
+    <!-- Los módulos se cargan de forma diferida desde el punto de entrada. -->
+    <script type="module" src="js/main.js"></script>
 </body>
 
 </html>

@@ -31,45 +31,46 @@
 
         <div class="contenido">
         <fieldset class="resumen">
-            <legend class="resumen__titulo">Resumen de ronda</legend>
+            <legend class="resumen__titulo" id="titulo-resumen">Resumen de ronda</legend>
 
             <div class="resumen__contenido">
             <div class="jugadores">
                 <!-- Jugador 1 (arriba a la izquierda, puntaje a la derecha) -->
                 <article class="jugador jugador--primero">
                     <div class="jugador__tarjeta">
-                        <h2 class="jugador__nombre">Jugador 1</h2>
-                        <img src="assets/placeholder-imagen.svg"
-                            alt="Imagen del jugador 1"
+                        <h2 class="jugador__nombre" id="nombre-corredor">Jugador 1</h2>
+                        <img src="assets/creeper-azul.jpg"
+                            alt="Imagen del corredor"
                             width="40"
                             height="40" />
                         <p><span class="visualmente-oculto">Rol: </span>Corredor</p>
                     </div>
-                    <p class="puntaje"><span class="visualmente-oculto">Rondas ganadas: </span>1</p>
+                    <p class="puntaje"><span class="visualmente-oculto">Rondas ganadas: </span><span id="puntaje-corredor">0</span></p>
                 </article>
 
                 <!-- Jugador 2 (abajo a la derecha, puntaje a la izquierda) -->
                 <article class="jugador jugador--segundo">
                     <div class="jugador__tarjeta">
-                        <h2 class="jugador__nombre">Jugador 2</h2>
-                        <img src="assets/placeholder-imagen.svg"
-                            alt="Imagen del jugador 2"
+                        <h2 class="jugador__nombre" id="nombre-atrapador">Jugador 2</h2>
+                        <img src="assets/creeper-verde.jpg"
+                            alt="Imagen del atrapador"
                             width="40"
                             height="40" />
                         <p><span class="visualmente-oculto">Rol: </span>Atrapador</p>
                     </div>
-                    <p class="puntaje"><span class="visualmente-oculto">Rondas ganadas: </span>0</p>
+                    <p class="puntaje"><span class="visualmente-oculto">Rondas ganadas: </span><span id="puntaje-atrapador">0</span></p>
                 </article>
             </div>
 
-            <p class="ganador"><strong>Ganador de la ronda:</strong> Jugador 1</p>
+            <p class="ganador"><strong id="etiqueta-ganador">Ganador de la ronda:</strong> <span id="ganador-ronda">Pendiente</span></p>
+            <p class="ganador ganador--motivo" id="motivo-ronda"></p>
             </div>
         </fieldset>
 
         <!-- nav usado dentro de main por el estilo de menú de videojuego-->
         <nav>
             <ul>
-                <li><a href="game.html">Siguiente ronda</a></li>
+                <li><a id="accion-fin-ronda" href="game.html">Siguiente ronda</a></li>
             </ul>
         </nav>
         </div>
@@ -80,6 +81,8 @@
             Proyecto del curso <abbr title="Desarrollo de Aplicaciones Web">CI-0137</abbr>,
             <abbr title="Universidad de Costa Rica">UCR</abbr>.</small></p>
     </footer>
+    <!-- Muestra el resultado guardado de la ronda recién terminada. -->
+    <script type="module" src="js/finDeRonda.js"></script>
 </body>
 
 </html>

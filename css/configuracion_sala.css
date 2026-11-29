@@ -57,7 +57,7 @@
   display: grid;
   grid-template-areas:
     "mapa opciones"
-    "crear opciones";
+    "crear .";
   grid-template-columns: minmax(18rem, 1.15fr) minmax(17rem, 0.85fr);
   gap: var(--espacio-md) clamp(2rem, 6vw, 6rem);
   align-items: start;
@@ -125,9 +125,12 @@
   border-radius: 50%;
 }
 
-/* Las opciones mantienen etiquetas visibles y controles de ancho uniforme. */
+/* Las opciones mantienen etiquetas visibles y controles de ancho uniforme.
+   Ocupan solo la fila del mapa y quedan centradas verticalmente respecto a
+   su caja. */
 .opciones-sala {
   grid-area: opciones;
+  align-self: center;
 }
 
 .opciones-sala__contenido {
