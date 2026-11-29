@@ -18,8 +18,8 @@ export function configurarMenuPausa(estado, finalizarPartida) {
   /** Detiene las entradas activas de ambos jugadores. */
   function limpiarEntradas() {
     estado.entradas.teclasPresionadas.clear();
-    estado.entradas.saltosSolicitados.corredor = false;
-    estado.entradas.saltosSolicitados.atrapador = false;
+    estado.entradas.saltosSolicitados.corredor = null;
+    estado.entradas.saltosSolicitados.atrapador = null;
     estado.entradas.disparoSolicitado = false;
   }
 

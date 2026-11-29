@@ -33,7 +33,7 @@ function actualizarPartida(deltaMs) {
   // El reloj de la ronda se detiene en pausa y reinicia en cada ronda.
   const ahoraMs = estadoPartida.tiempo.transcurridoMs;
   actualizarPuertas(estadoPartida, ahoraMs);
-  actualizarDash(estadoPartida, ahoraMs);
+  actualizarDash(estadoPartida, ahoraMs, deltaMs);
   actualizarDisparo(estadoPartida, ahoraMs);
   actualizarMovimiento(estadoPartida, deltaMs);
   actualizarIndicadoresHabilidades(estadoPartida, ahoraMs);

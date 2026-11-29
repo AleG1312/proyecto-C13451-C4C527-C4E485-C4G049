@@ -1,5 +1,6 @@
 /** @typedef {import("../estado/tipos.js").Mapa} Mapa */
 /** @typedef {import("../estado/tipos.js").Rectangulo} Rectangulo */
+/** @typedef {import("../estado/tipos.js").Puerta} Puerta */
 
 /**
  * Colores del escenario, tomados de la paleta del sitio.
@@ -11,6 +12,7 @@
  * @property {string} bordePared - Contorno de las paredes.
  * @property {string} plataforma - Relleno de las plataformas.
  * @property {string} bordePlataforma - Borde superior de las plataformas.
+ * @property {string} puerta - Relleno de la puerta cerrada y borde de la abierta.
  */
 
 // Valores de respaldo si una variable CSS no está definida.
@@ -22,12 +24,17 @@ const PALETA_RESPALDO = Object.freeze({
   bordePared: "#fff",
   plataforma: "#d71920",
   bordePlataforma: "#fff",
+  puerta: "#fff",
 });
 
 const GROSOR_SUELO_PX = 4;
 const GROSOR_BORDE_PX = 2;
 const GROSOR_BORDE_PLATAFORMA_PX = 3;
-const TAMANO_BLOQUE_PX = 30;
+// Coincide con el ancho de una celda del mapa (960 px / 24 celdas).
+const TAMANO_BLOQUE_PX = 40;
+// La puerta abierta se dibuja solo con el contorno punteado: así su estado
+// se distingue por la forma y no únicamente por el color.
+const PATRON_PUERTA_ABIERTA = [6, 4];
 
 /**
  * Lee una variable CSS de la raíz del documento.
@@ -68,6 +75,7 @@ export function crearPaletaMapa() {
       PALETA_RESPALDO.plataforma,
     ),
     bordePlataforma: texto,
+    puerta: texto,
   };
 }
 
@@ -90,18 +98,18 @@ function dibujarFondo(contexto, mapa, paleta) {
 }
 
 /**
- * Traza líneas horizontales dentro de una pared para que se lea como
- * bloques apilados y no como un simple rectángulo.
+ * Traza las juntas verticales de una pared, una por celda, para que se lea
+ * como una fila de bloques y no como un simple rectángulo.
  * @param {CanvasRenderingContext2D} contexto
  * @param {Rectangulo} pared
  */
 function dibujarBloques(contexto, pared) {
   contexto.beginPath();
 
-  for (let y = pared.y + TAMANO_BLOQUE_PX; y < pared.y + pared.alto;
-    y += TAMANO_BLOQUE_PX) {
-    contexto.moveTo(pared.x, y);
-    contexto.lineTo(pared.x + pared.ancho, y);
+  for (let x = pared.x + TAMANO_BLOQUE_PX; x < pared.x + pared.ancho;
+    x += TAMANO_BLOQUE_PX) {
+    contexto.moveTo(x, pared.y);
+    contexto.lineTo(x, pared.y + pared.alto);
   }
 
   contexto.stroke();
@@ -153,8 +161,31 @@ function dibujarPlataformas(contexto, plataformas, paleta) {
 }
 
 /**
- * Dibuja el escenario a partir del mapa del estado: fondo, paredes y
- * plataformas. Las puertas las dibuja dibujarHabilidades.js.
+ * Dibuja las puertas según su estado: rellenas si están cerradas (bloquean
+ * el paso) y solo con el contorno punteado si están abiertas (dejan pasar).
+ * @param {CanvasRenderingContext2D} contexto
+ * @param {Puerta[]} puertas
+ * @param {PaletaMapa} paleta
+ */
+function dibujarPuertas(contexto, puertas, paleta) {
+  contexto.fillStyle = paleta.puerta;
+  contexto.strokeStyle = paleta.puerta;
+  contexto.lineWidth = GROSOR_BORDE_PX;
+
+  puertas.forEach((puerta) => {
+    if (puerta.abierta) {
+      contexto.setLineDash(PATRON_PUERTA_ABIERTA);
+      contexto.strokeRect(puerta.x, puerta.y, puerta.ancho, puerta.alto);
+      contexto.setLineDash([]);
+    } else {
+      contexto.fillRect(puerta.x, puerta.y, puerta.ancho, puerta.alto);
+    }
+  });
+}
+
+/**
+ * Dibuja el escenario a partir del mapa del estado: fondo, paredes,
+ * plataformas y puertas.
  * @param {CanvasRenderingContext2D} contexto
  * @param {Mapa} mapa
  * @param {PaletaMapa} paleta
@@ -164,5 +195,6 @@ export function dibujarMapa(contexto, mapa, paleta) {
   dibujarFondo(contexto, mapa, paleta);
   dibujarParedes(contexto, mapa.paredes, paleta);
   dibujarPlataformas(contexto, mapa.plataformas, paleta);
+  dibujarPuertas(contexto, mapa.puertas, paleta);
   contexto.restore();
 }

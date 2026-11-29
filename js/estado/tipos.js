@@ -34,17 +34,20 @@
  * @property {number} alto - Alto de la zona de colisión.
  * @property {{imagen: string}} apariencia - Recurso visual del personaje.
  * @property {boolean} estaEnSuelo - Indica si puede saltar.
+ * @property {number} ultimoSueloEnMs - Último instante en que estuvo apoyado (coyote time).
+ * @property {number} ultimoSaltoEnMs - Instante del último salto (evita doble salto en el apex).
+ * @property {{inicioMs: number, duracionMs: number, direccion: Vector}|null} dashEnCurso - Dash en progreso con su perfil sinusoidal.
  * @property {number} ralentizadoHastaMs - Fin del efecto de ralentización.
  * @property {Object.<string, Habilidad>} habilidades - Habilidades disponibles.
  */
 
 /**
- * Puerta que puede bloquear temporalmente el paso.
+ * Puerta que se abre cuando un jugador está cerca y, al alejarse el último,
+ * espera un contador antes de volver a cerrarse.
  * @typedef {Rectangulo & {
  *   id: string,
  *   abierta: boolean,
- *   cierraEnMs: number|null,
- *   abreEnMs: number|null
+ *   cierraEnMs: number|null
  * }} Puerta
  */
 
@@ -94,7 +97,7 @@
  * @property {"corredor"|"atrapador"|null} ganadorPartida
  * @property {boolean} finalizacionManual - Indica si se terminó desde la pausa.
  * @property {Realimentacion} realimentacion
- * @property {{teclasPresionadas: Set<string>, saltosSolicitados: {corredor: boolean, atrapador: boolean}, puntero: Vector, disparoSolicitado: boolean}} entradas
+ * @property {{teclasPresionadas: Set<string>, saltosSolicitados: {corredor: number|null, atrapador: number|null}, puntero: Vector, disparoSolicitado: boolean}} entradas
  */
 
 // Este archivo solo documenta tipos y no ejecuta comportamiento.

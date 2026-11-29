@@ -1,5 +1,21 @@
 /** @typedef {import("./tipos.js").EstadoPartida} EstadoPartida */
 
+import { construirMapa, obtenerPosicionesIniciales } from "../juego/mapa.js";
+
+// Dimensiones del canvas del juego y de la zona de colisión de los jugadores.
+// Los jugadores miden menos que una celda del mapa (40x45) para caber con
+// margen en las puertas y en los corredores de una celda de alto.
+const ANCHO_MAPA_PX = 960;
+const ALTO_MAPA_PX = 540;
+const ANCHO_JUGADOR_PX = 32;
+const ALTO_JUGADOR_PX = 40;
+
+const mapaInicial = construirMapa(ANCHO_MAPA_PX, ALTO_MAPA_PX);
+const posicionesIniciales = obtenerPosicionesIniciales(
+  mapaInicial,
+  ALTO_JUGADOR_PX,
+);
+
 /**
  * Estado compartido de la partida.
  * Todos los módulos deben consultar o actualizar esta única fuente de verdad.
@@ -15,13 +31,16 @@ export const estadoPartida = {
       id: "jugador-1",
       nombre: "Chonetico",
       rol: "corredor",
-      posicionInicial: { x: 80, y: 480 },
-      posicion: { x: 80, y: 480 },
+      posicionInicial: { ...posicionesIniciales.corredor },
+      posicion: { ...posicionesIniciales.corredor },
       velocidad: { x: 0, y: 0 },
-      ancho: 40,
-      alto: 60,
+      ancho: ANCHO_JUGADOR_PX,
+      alto: ALTO_JUGADOR_PX,
       apariencia: { imagen: "assets/creeper-azul.jpg" },
       estaEnSuelo: true,
+      ultimoSueloEnMs: 0,
+      ultimoSaltoEnMs: 0,
+      dashEnCurso: null,
       ralentizadoHastaMs: 0,
       habilidades: {
         dash: {
@@ -34,13 +53,16 @@ export const estadoPartida = {
       id: "jugador-2",
       nombre: "Filibustero",
       rol: "atrapador",
-      posicionInicial: { x: 840, y: 480 },
-      posicion: { x: 840, y: 480 },
+      posicionInicial: { ...posicionesIniciales.atrapador },
+      posicion: { ...posicionesIniciales.atrapador },
       velocidad: { x: 0, y: 0 },
-      ancho: 40,
-      alto: 60,
+      ancho: ANCHO_JUGADOR_PX,
+      alto: ALTO_JUGADOR_PX,
       apariencia: { imagen: "assets/creeper-verde.jpg" },
       estaEnSuelo: true,
+      ultimoSueloEnMs: 0,
+      ultimoSaltoEnMs: 0,
+      dashEnCurso: null,
       ralentizadoHastaMs: 0,
       habilidades: {
         disparo: {
@@ -52,13 +74,7 @@ export const estadoPartida = {
   },
 
   // Dimensiones y elementos físicos del escenario.
-  mapa: {
-    ancho: 960,
-    alto: 540,
-    paredes: [],
-    plataformas: [],
-    puertas: [],
-  },
+  mapa: mapaInicial,
 
   // Valores temporales de la ronda actual, expresados en milisegundos.
   tiempo: {
@@ -97,8 +113,8 @@ export const estadoPartida = {
   entradas: {
     teclasPresionadas: new Set(),
     saltosSolicitados: {
-      corredor: false,
-      atrapador: false,
+      corredor: null,
+      atrapador: null,
     },
     puntero: { x: 0, y: 0 },
     disparoSolicitado: false,

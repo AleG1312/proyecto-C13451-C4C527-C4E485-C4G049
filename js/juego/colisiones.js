@@ -1,8 +1,12 @@
+// Módulo de colisiones: conversión de jugadores a rectángulos, detección de
+// solapamiento y obstáculos sólidos del mapa (paredes y puertas cerradas; las
+// plataformas no bloquean y el dash puede ignorar las puertas).
+
 /** @typedef {import("../estado/tipos.js").Rectangulo} Rectangulo */
 /** @typedef {import("../estado/tipos.js").Jugador} Jugador */
 /** @typedef {import("../estado/tipos.js").Mapa} Mapa */
 
-// Coordenada mínima del área jugable en ambos ejes.
+// Los bordes del mapa actúan como límites infranqueables.
 const LIMITE_INICIAL_MAPA = 0;
 
 /**
@@ -33,24 +37,43 @@ export function seSolapan(primero, segundo) {
 }
 
 /**
- * Elementos que bloquean el paso: paredes y puertas cerradas.
+ * Elementos que bloquean el paso: paredes y, salvo que se indique lo contrario,
+ * las puertas cerradas. Durante un dash las puertas se ignoran.
  * @param {Mapa} mapa
+ * @param {boolean} incluirPuertas - False para tratar las puertas como aire.
  * @returns {Rectangulo[]}
  */
-export function obtenerObstaculos(mapa) {
-  return [
-    ...mapa.paredes,
-    ...mapa.puertas.filter((puerta) => !puerta.abierta),
-  ];
+export function obtenerObstaculos(mapa, incluirPuertas = true) {
+  const obstaculos = [...mapa.paredes];
+
+  if (incluirPuertas) {
+    obstaculos.push(...mapa.puertas.filter((puerta) => !puerta.abierta));
+  }
+
+  return obstaculos;
+}
+
+/**
+ * Devuelve todos los obstáculos sólidos que se solapan con un rectángulo.
+ * @param {Rectangulo} rectangulo
+ * @param {Mapa} mapa
+ * @param {boolean} incluirPuertas - False para ignorar las puertas.
+ * @returns {Rectangulo[]}
+ */
+export function obtenerColisiones(rectangulo, mapa, incluirPuertas = true) {
+  return obtenerObstaculos(mapa, incluirPuertas).filter((obstaculo) =>
+    seSolapan(rectangulo, obstaculo)
+  );
 }
 
 /**
  * Indica si un rectángulo sale del mapa o toca un obstáculo.
  * @param {Rectangulo} rectangulo
  * @param {Mapa} mapa
+ * @param {boolean} incluirPuertas - False para ignorar las puertas.
  * @returns {boolean}
  */
-export function chocaConObstaculo(rectangulo, mapa) {
+export function chocaConObstaculo(rectangulo, mapa, incluirPuertas = true) {
   const fueraDelMapa =
     rectangulo.x < LIMITE_INICIAL_MAPA ||
     rectangulo.y < LIMITE_INICIAL_MAPA ||
@@ -61,7 +84,5 @@ export function chocaConObstaculo(rectangulo, mapa) {
     return true;
   }
 
-  return obtenerObstaculos(mapa).some((obstaculo) =>
-    seSolapan(rectangulo, obstaculo),
-  );
+  return obtenerColisiones(rectangulo, mapa, incluirPuertas).length > 0;
 }

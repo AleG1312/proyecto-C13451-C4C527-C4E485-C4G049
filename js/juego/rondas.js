@@ -72,6 +72,9 @@ export function prepararSiguienteRonda(estado) {
     jugador.velocidad = { x: 0, y: 0 };
     jugador.ralentizadoHastaMs = 0;
     jugador.estaEnSuelo = true;
+    jugador.ultimoSueloEnMs = 0;
+    jugador.ultimoSaltoEnMs = 0;
+    jugador.dashEnCurso = null;
 
     Object.values(jugador.habilidades).forEach((habilidad) => {
       habilidad.disponibleDesdeMs = 0;
@@ -79,8 +82,8 @@ export function prepararSiguienteRonda(estado) {
   });
 
   estado.entradas.teclasPresionadas.clear();
-  estado.entradas.saltosSolicitados.corredor = false;
-  estado.entradas.saltosSolicitados.atrapador = false;
+  estado.entradas.saltosSolicitados.corredor = null;
+  estado.entradas.saltosSolicitados.atrapador = null;
   estado.entradas.disparoSolicitado = false;
   estado.fase = "preparacion";
 }

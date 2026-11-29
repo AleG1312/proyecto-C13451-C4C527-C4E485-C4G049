@@ -41,12 +41,15 @@ export function registrarControles(estado, canvas, alternarPausa) {
       return;
     }
 
-    // Cada pulsación genera un solo intento de salto o de dash.
+    // Cada pulsación guarda el instante del intento de salto (jump buffering)
+    // o de dash.
     if (!evento.repeat && estado.fase === "jugando") {
       if (evento.code === CONTROLES.corredor.salto) {
-        estado.entradas.saltosSolicitados.corredor = true;
+        estado.entradas.saltosSolicitados.corredor =
+          estado.tiempo.transcurridoMs;
       } else if (evento.code === CONTROLES.atrapador.salto) {
-        estado.entradas.saltosSolicitados.atrapador = true;
+        estado.entradas.saltosSolicitados.atrapador =
+          estado.tiempo.transcurridoMs;
       } else if (evento.code === CONTROLES.corredor.dash) {
         estado.entradas.dashSolicitado = true;
       }
@@ -64,8 +67,8 @@ export function registrarControles(estado, canvas, alternarPausa) {
   // Evita que una tecla quede activa si la ventana pierde el foco.
   window.addEventListener("blur", () => {
     estado.entradas.teclasPresionadas.clear();
-    estado.entradas.saltosSolicitados.corredor = false;
-    estado.entradas.saltosSolicitados.atrapador = false;
+    estado.entradas.saltosSolicitados.corredor = null;
+    estado.entradas.saltosSolicitados.atrapador = null;
   });
 
   canvas.addEventListener("pointermove", (evento) => {
