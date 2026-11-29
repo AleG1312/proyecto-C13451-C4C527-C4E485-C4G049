@@ -162,7 +162,7 @@ function expulsarHorizontal(jugador, colisiones) {
  * Coloca al jugador junto al borde del obstáculo según su dirección horizontal.
  * @param {Jugador} jugador
  * @param {Mapa} mapa
- * @param {boolean} incluirPuertas - False durante un dash (las puertas son aire).
+ * @param {boolean} incluirPuertas - False para ignorar las puertas.
  */
 function resolverColisionHorizontal(jugador, mapa, incluirPuertas) {
   const colisiones = obtenerColisiones(
@@ -190,7 +190,7 @@ function resolverColisionHorizontal(jugador, mapa, incluirPuertas) {
  * @param {Jugador} jugador
  * @param {number} deltaSegundos
  * @param {Mapa} mapa
- * @param {boolean} incluirPuertas - False durante un dash.
+ * @param {boolean} incluirPuertas - False para ignorar las puertas.
  */
 function moverHorizontal(jugador, deltaSegundos, mapa, incluirPuertas) {
   jugador.posicion.x += jugador.velocidad.x * deltaSegundos;
@@ -217,7 +217,7 @@ function entroPorArriba(caja, obstaculo) {
  * Al caer se apoya encima; al subir se golpea la cabeza debajo.
  * @param {Jugador} jugador
  * @param {Mapa} mapa
- * @param {boolean} incluirPuertas - False durante un dash.
+ * @param {boolean} incluirPuertas - False para ignorar las puertas.
  */
 function resolverColisionVertical(jugador, mapa, incluirPuertas) {
   const caja = obtenerRectangulo(jugador);
@@ -287,7 +287,7 @@ function resolverApoyoPlataformas(jugador, mapa, piesAntes, ignorarPlataformas) 
  * @param {number} deltaSegundos
  * @param {Mapa} mapa
  * @param {boolean} ignorarPlataformas - True cuando se presiona el botón de abajo.
- * @param {boolean} incluirPuertas - False durante un dash.
+ * @param {boolean} incluirPuertas - False para ignorar las puertas.
  */
 function moverVertical(jugador, deltaSegundos, mapa, ignorarPlataformas, incluirPuertas) {
   const piesAntes = jugador.posicion.y + jugador.alto;
@@ -337,8 +337,8 @@ function moverJugador(
 
   // Al presionar abajo todas las plataformas se ignoran (se pueden descender).
   const ignorarPlataformas = teclas.has(controles.descenso);
-  // Durante un dash las puertas se comportan como aire.
-  const incluirPuertas = jugador.dashEnCurso === null;
+  // Las puertas cerradas bloquean siempre, también durante un dash.
+  const incluirPuertas = true;
 
   intentarSaltar(jugador, solicitudSaltoEnMs, ahoraMs);
   jugador.velocidad.y += GRAVEDAD * deltaSegundos;

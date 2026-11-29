@@ -109,8 +109,8 @@ function extraerRectangulos(layout, simbolo, tamanoCelda) {
 }
 
 /**
- * Crea las puertas del layout; todas empiezan cerradas y se abren
- * cuando un jugador está cerca (ver juego/puertas.js).
+ * Crea las puertas del layout; todas empiezan abiertas y el corredor
+ * puede cerrarlas quedándose encima (ver juego/puertas.js).
  * @param {string[]} layout - Filas del mapa en texto.
  * @param {{ancho: number, alto: number}} tamanoCelda
  * @returns {Puerta[]}
@@ -127,8 +127,9 @@ function extraerPuertas(layout, tamanoCelda) {
       puertas.push({
         ...crearRectangulo(columna, indiceFila, 1, tamanoCelda),
         id: `puerta-${columna}-${indiceFila}`,
-        abierta: false,
+        abierta: true,
         cierraEnMs: null,
+        abreEnMs: null,
       });
     }
   });

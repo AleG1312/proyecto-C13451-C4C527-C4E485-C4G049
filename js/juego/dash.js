@@ -50,8 +50,8 @@ function velocidadDash(progreso) {
 }
 
 /**
- * Mueve al corredor en un eje durante el dash si no choca con una pared.
- * Las puertas se ignoran: durante el dash funcionan como aire.
+ * Mueve al corredor en un eje durante el dash si no choca con una pared o puerta.
+ * Las puertas cerradas lo frenan igual que las paredes.
  * @param {Jugador} corredor
  * @param {"x"|"y"} eje
  * @param {number} paso
@@ -66,7 +66,7 @@ function avanzarEnEje(corredor, eje, paso, mapa) {
   const caja = obtenerRectangulo(corredor);
   caja[eje] += paso;
 
-  if (chocaConObstaculo(caja, mapa, false)) {
+  if (chocaConObstaculo(caja, mapa)) {
     return false;
   }
 
@@ -132,7 +132,7 @@ function hayEspacioParaDash(corredor, direccion, mapa) {
 
     const caja = obtenerRectangulo(corredor);
     caja[eje] += Math.sign(direccion[eje]) * PASO_COMPROBACION_PX;
-    return !chocaConObstaculo(caja, mapa, false);
+    return !chocaConObstaculo(caja, mapa);
   });
 }
 
@@ -159,7 +159,7 @@ function iniciarDash(corredor, direccion, ahoraMs) {
 
 /**
  * Atiende la solicitud de dash e impulsa al corredor mientras el dash está
- * activo, con aceleración sinusoidal. Las puertas no frenan el dash.
+ * activo, con aceleración sinusoidal. Las puertas cerradas lo frenan.
  * @param {EstadoPartida} estado
  * @param {number} ahoraMs
  * @param {number} deltaMs

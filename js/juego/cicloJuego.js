@@ -11,9 +11,11 @@ export function iniciarCicloJuego(estado, actualizar, renderizar) {
   let instanteAnteriorMs = performance.now();
 
   function ejecutarCuadro(instanteMs) {
-    const deltaMs = Math.min(
-      instanteMs - instanteAnteriorMs,
-      DELTA_MAXIMO_MS,
+    // El primer cuadro puede traer un instante anterior al inicial: un delta
+    // negativo hundía a los jugadores en el piso y los lanzaba a los bordes.
+    const deltaMs = Math.max(
+      0,
+      Math.min(instanteMs - instanteAnteriorMs, DELTA_MAXIMO_MS),
     );
     instanteAnteriorMs = instanteMs;
 

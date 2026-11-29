@@ -61,8 +61,8 @@ function simular(estado, msTotales, teclas = [], conDash = false) {
     mapa.paredes.length === 41 && mapa.plataformas.length === 8 &&
     mapa.puertas.length === 7,
     `${mapa.paredes.length}/${mapa.plataformas.length}/${mapa.puertas.length}`);
-  comprobar("las puertas empiezan cerradas",
-    mapa.puertas.every((p) => p.abierta === false && p.cierraEnMs === null));
+  comprobar("las puertas empiezan abiertas",
+    mapa.puertas.every((p) => p.abierta === true && p.cierraEnMs === null && p.abreEnMs === null));
 
   const pos = obtenerPosicionesIniciales(mapa, 40);
   comprobar("posiciones iniciales (160,455) y (680,455)",
@@ -73,8 +73,8 @@ function simular(estado, msTotales, teclas = [], conDash = false) {
     comprobar(`posición inicial de ${rol} sin colisión`,
       !chocaConObstaculo(obtenerRectangulo(j), estadoPartida.mapa));
   }
-  comprobar("los obstáculos sólidos excluyen plataformas e incluyen puertas cerradas",
-    obtenerObstaculos(estadoPartida.mapa).length === 41 + 7);
+  comprobar("los obstáculos sólidos excluyen plataformas y puertas abiertas",
+    obtenerObstaculos(estadoPartida.mapa).length === 41);
 }
 
 // --- 2. Límites y colisiones con paredes ---
@@ -231,45 +231,65 @@ function simular(estado, msTotales, teclas = [], conDash = false) {
   comprobar("con ↓ desciende la plataforma (y=410)", a3.posicion.y === 410, `y=${a3.posicion.y}`);
 }
 
-// --- 7. Puertas: cercanía, demora de 500ms y disparo ---
+// --- 7. Puertas: el corredor las cierra, se reabren solas, no frenan balas ---
 {
   const e = estadoFresco();
   const puerta = e.mapa.puertas.find((p) => p.id === "puerta-10-10");
   e.jugadores.corredor.posicion = { x: 405, y: 455 };
   actualizarPuertas(e, 0);
-  comprobar("jugador cerca abre la puerta", puerta.abierta === true);
-  e.jugadores.corredor.posicion = { x: 300, y: 455 };
-  actualizarPuertas(e, 100);
-  comprobar("al irse no cierra de inmediato (demora 500ms)",
-    puerta.abierta === true && puerta.cierraEnMs === 600);
-  actualizarPuertas(e, 599);
-  comprobar("a los 499ms sigue abierta", puerta.abierta === true);
-  actualizarPuertas(e, 600);
-  comprobar("a los 500ms se cierra", puerta.abierta === false && puerta.cierraEnMs === null);
+  comprobar("el corredor encima empieza a contar 2s", puerta.abierta === true && puerta.cierraEnMs === 2000);
+  actualizarPuertas(e, 1999);
+  comprobar("a los 1999ms sigue abierta", puerta.abierta === true);
+  e.tiempo.transcurridoMs = 2000;
+  actualizarPuertas(e, 2000);
+  comprobar("a los 2s se cierra y se reabre a los 4s", puerta.abierta === false && puerta.abreEnMs === 6000);
+  comprobar("al cerrarse saca al corredor de la puerta (x=440)", e.jugadores.corredor.posicion.x === 440,
+    `x=${e.jugadores.corredor.posicion.x}`);
+  comprobar("al cerrarse avisa a la interfaz",
+    e.realimentacion.eventos.some((ev) => ev.tipo === "puerta-cerrada"));
+  actualizarPuertas(e, 5999);
+  comprobar("a los 5999ms sigue cerrada", puerta.abierta === false);
+  actualizarPuertas(e, 6000);
+  comprobar("a los 6s se reabre", puerta.abierta === true && puerta.abreEnMs === null);
+
+  const e1 = estadoFresco();
+  const p1 = e1.mapa.puertas.find((p) => p.id === "puerta-10-10");
+  e1.jugadores.corredor.posicion = { x: 405, y: 455 };
+  actualizarPuertas(e1, 0);
+  e1.jugadores.corredor.posicion = { x: 300, y: 455 };
+  actualizarPuertas(e1, 1000);
+  comprobar("si el corredor se baja antes, el contador se reinicia", p1.cierraEnMs === null);
+  e1.jugadores.atrapador.posicion = { x: 405, y: 455 };
+  actualizarPuertas(e1, 1000);
+  actualizarPuertas(e1, 4000);
+  comprobar("el atrapador no puede cerrar puertas", p1.abierta === true);
 
   const e2 = estadoFresco();
+  e2.mapa.puertas.forEach((p) => { p.abierta = false; });
   e2.jugadores.atrapador.posicion = { x: 340, y: 455 };
-  e2.jugadores.corredor.posicion = { x: 800, y: 100 };
+  e2.jugadores.corredor.posicion = { x: 650, y: 455 };
   e2.entradas.puntero = { x: 900, y: 475 };
   e2.entradas.disparoSolicitado = true;
   actualizarDisparo(e2, 0);
-  comprobar("disparo se detiene en puerta cerrada (x=400)", e2.ultimoDisparo.destino.x === 400,
-    JSON.stringify(e2.ultimoDisparo.destino));
+  comprobar("la bala atraviesa puerta cerrada y paredes y acierta (x=650)",
+    e2.ultimoDisparo.acerto === true && e2.ultimoDisparo.destino.x === 650,
+    JSON.stringify(e2.ultimoDisparo));
   const e3 = estadoFresco();
-  e3.mapa.puertas.find((p) => p.id === "puerta-10-10").abierta = true;
   e3.jugadores.atrapador.posicion = { x: 340, y: 455 };
   e3.jugadores.corredor.posicion = { x: 800, y: 100 };
   e3.entradas.puntero = { x: 900, y: 475 };
   e3.entradas.disparoSolicitado = true;
   actualizarDisparo(e3, 0);
-  comprobar("disparo atraviesa puerta abierta (x=520)", e3.ultimoDisparo.destino.x === 520,
+  comprobar("si falla, la bala llega hasta el borde del mapa (x=960)", e3.ultimoDisparo.destino.x === 960,
     JSON.stringify(e3.ultimoDisparo.destino));
 }
 
-// --- 8. Dash: perfil sinusoidal, ignora puertas, 50% si ralentizado ---
+// --- 8. Dash: perfil sinusoidal, lo frenan las puertas cerradas, 50% si ralentizado ---
 {
   const e = estadoFresco();
   const c = e.jugadores.corredor;
+  // Puertas abiertas para medir el recorrido completo sin obstáculos.
+  e.mapa.puertas.forEach((p) => { p.abierta = true; });
   c.posicion = { x: 160, y: 455 };
   c.estaEnSuelo = true;
   e.entradas.teclasPresionadas = new Set(["KeyD"]);
@@ -288,10 +308,26 @@ function simular(estado, msTotales, teclas = [], conDash = false) {
   comprobar("dash recorre ~160px con perfil sinusoidal (máximo al centro)",
     Math.abs(total - 160) < 5 && deltas.indexOf(max) > 2 && deltas.indexOf(max) < deltas.length - 3,
     `total=${total.toFixed(1)} idxMax=${deltas.indexOf(max)}/${deltas.length}`);
-  comprobar("dash cruza puertas cerradas (x>280)", c.posicion.x > 280, `x=${c.posicion.x.toFixed(1)}`);
+  comprobar("dash cruza puertas abiertas (x>280)", c.posicion.x > 280, `x=${c.posicion.x.toFixed(1)}`);
+
+  const ec = estadoFresco();
+  const cc = ec.jugadores.corredor;
+  ec.mapa.puertas.forEach((p) => { p.abierta = false; });
+  cc.posicion = { x: 160, y: 455 };
+  cc.estaEnSuelo = true;
+  ec.entradas.teclasPresionadas = new Set(["KeyD"]);
+  ec.entradas.dashSolicitado = true;
+  for (let t = 16; t <= 600; t += 16) {
+    ec.tiempo.transcurridoMs = t;
+    actualizarDash(ec, t, 16);
+    if (cc.dashEnCurso === null) { break; }
+  }
+  comprobar("dash se detiene en puerta cerrada (x<=208)", cc.posicion.x <= 208,
+    `x=${cc.posicion.x.toFixed(1)}`);
 
   const e2 = estadoFresco();
   const c2 = e2.jugadores.corredor;
+  e2.mapa.puertas.forEach((p) => { p.abierta = true; });
   c2.posicion = { x: 160, y: 455 };
   c2.estaEnSuelo = true;
   c2.ralentizadoHastaMs = 100000;
@@ -318,10 +354,15 @@ function simular(estado, msTotales, teclas = [], conDash = false) {
   const e2 = estadoFresco();
   e2.jugadores.corredor.posicion = { x: 300, y: 100 };
   e2.fase = "fin-ronda";
+  e2.mapa.puertas[0].abierta = false;
+  e2.mapa.puertas[0].abreEnMs = 30000;
+  e2.mapa.puertas[1].cierraEnMs = 29000;
   prepararSiguienteRonda(e2);
   comprobar("prepararSiguienteRonda restaura posiciones iniciales",
     e2.jugadores.corredor.posicion.x === 160 && e2.jugadores.corredor.posicion.y === 455 &&
     e2.jugadores.atrapador.posicion.x === 680 && e2.jugadores.atrapador.posicion.y === 455);
+  comprobar("prepararSiguienteRonda reabre las puertas y borra sus contadores",
+    e2.mapa.puertas.every((p) => p.abierta && p.cierraEnMs === null && p.abreEnMs === null));
 }
 
 // --- 10. Persistencia del estado entre pantallas ---
@@ -339,7 +380,7 @@ function simular(estado, msTotales, teclas = [], conDash = false) {
   const ok = restaurarEstadoPartida(destino);
   comprobar("el estado (mapa, jugadores, puertas) se guarda y restaura",
     ok === true && destino.mapa.paredes.length === 41 && destino.mapa.puertas.length === 7 &&
-    destino.mapa.puertas.every((p) => p.abierta === false) &&
+    destino.mapa.puertas.every((p) => p.abierta === true) &&
     destino.jugadores.corredor.posicionInicial.x === 160);
 }
 

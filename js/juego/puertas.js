@@ -1,86 +1,110 @@
 import { obtenerRectangulo, seSolapan } from "./colisiones.js";
+import { notificar } from "../estado/realimentacion.js";
 
-/** @typedef {import("../estado/tipos.js").Rectangulo} Rectangulo */
 /** @typedef {import("../estado/tipos.js").Puerta} Puerta */
 /** @typedef {import("../estado/tipos.js").Jugador} Jugador */
+/** @typedef {import("../estado/tipos.js").Mapa} Mapa */
 /** @typedef {import("../estado/tipos.js").EstadoPartida} EstadoPartida */
 
-// Margen alrededor de la puerta que cuenta como "un jugador cerca".
-// Debe ser mayor que cero para que la puerta se abra antes de que el
-// jugador choque con la puerta cerrada.
-const UMBRAL_CERCANIA_PX = 8;
-
-// Tiempo que la puerta permanece abierta después de que el último
-// jugador se aleja, antes de volver a cerrarse.
-const DEMORA_CIERRE_MS = 500;
+// Tiempo que el corredor debe permanecer encima y tiempo que dura cerrada.
+const PERMANENCIA_PARA_CERRAR_MS = 2000;
+const DURACION_CERRADA_MS = 4000;
 
 /**
- * Devuelve el área de detección de la puerta ampliada por el umbral de cercanía.
+ * Reabre la puerta cuando vence su tiempo cerrada.
  * @param {Puerta} puerta
- * @returns {Rectangulo}
+ * @param {number} ahoraMs
  */
-function obtenerAreaCercana(puerta) {
-  return {
-    x: puerta.x - UMBRAL_CERCANIA_PX,
-    y: puerta.y - UMBRAL_CERCANIA_PX,
-    ancho: puerta.ancho + UMBRAL_CERCANIA_PX * 2,
-    alto: puerta.alto + UMBRAL_CERCANIA_PX * 2,
-  };
+function reabrirSiCorresponde(puerta, ahoraMs) {
+  if (puerta.abreEnMs === null || ahoraMs < puerta.abreEnMs) {
+    return;
+  }
+
+  puerta.abierta = true;
+  puerta.abreEnMs = null;
 }
 
 /**
- * Indica si algún jugador está lo bastante cerca de la puerta como para abrirla.
+ * Saca a un jugador hacia el lado más cercano para que no quede atrapado
+ * dentro de la puerta cerrada.
+ * @param {Puerta} puerta
+ * @param {Jugador} jugador
+ */
+function expulsarJugador(puerta, jugador) {
+  const centroPuerta = puerta.x + puerta.ancho / 2;
+  const centroJugador = jugador.posicion.x + jugador.ancho / 2;
+
+  jugador.posicion.x = centroJugador < centroPuerta
+    ? puerta.x - jugador.ancho
+    : puerta.x + puerta.ancho;
+}
+
+/**
+ * Cierra la puerta, saca a quien esté dentro y programa su reapertura.
  * @param {Puerta} puerta
  * @param {Jugador[]} jugadores
- * @returns {boolean}
+ * @param {number} ahoraMs
  */
-function hayJugadorCerca(puerta, jugadores) {
-  const areaCercana = obtenerAreaCercana(puerta);
-  return jugadores.some((jugador) =>
-    seSolapan(obtenerRectangulo(jugador), areaCercana)
-  );
+function cerrarPuerta(puerta, jugadores, ahoraMs) {
+  puerta.abierta = false;
+  puerta.cierraEnMs = null;
+  puerta.abreEnMs = ahoraMs + DURACION_CERRADA_MS;
+
+  jugadores
+    .filter((jugador) => seSolapan(obtenerRectangulo(jugador), puerta))
+    .forEach((jugador) => expulsarJugador(puerta, jugador));
 }
 
 /**
- * Programa el cierre de la puerta una vez transcurrida la demora.
+ * Cuenta cuánto lleva el corredor sobre la puerta.
  * @param {Puerta} puerta
+ * @param {Jugador} corredor
  * @param {number} ahoraMs
+ * @returns {boolean} Indica si ya cumplió el tiempo para cerrarla.
  */
-function programarCierre(puerta, ahoraMs) {
-  if (puerta.cierraEnMs === null) {
-    puerta.cierraEnMs = ahoraMs + DEMORA_CIERRE_MS;
-  }
-}
-
-/**
- * Cierra la puerta cuando vence el contador de demora.
- * @param {Puerta} puerta
- * @param {number} ahoraMs
- */
-function cerrarSiVence(puerta, ahoraMs) {
-  if (puerta.cierraEnMs !== null && ahoraMs >= puerta.cierraEnMs) {
-    puerta.abierta = false;
+function cumplioPermanencia(puerta, corredor, ahoraMs) {
+  if (!seSolapan(obtenerRectangulo(corredor), puerta)) {
     puerta.cierraEnMs = null;
+    return false;
   }
+
+  if (puerta.cierraEnMs === null) {
+    puerta.cierraEnMs = ahoraMs + PERMANENCIA_PARA_CERRAR_MS;
+    return false;
+  }
+
+  return ahoraMs >= puerta.cierraEnMs;
 }
 
 /**
- * Actualiza las puertas del mapa: una puerta se abre cuando un jugador está
- * cerca; cuando el último jugador se aleja, espera DEMORA_CIERRE_MS antes de
- * volver a cerrarse, y el contador se reinicia si alguien regresa antes.
+ * Deja todas las puertas abiertas y sin contadores, como al iniciar ronda.
+ * @param {Mapa} mapa
+ */
+export function reiniciarPuertas(mapa) {
+  mapa.puertas.forEach((puerta) => {
+    puerta.abierta = true;
+    puerta.cierraEnMs = null;
+    puerta.abreEnMs = null;
+  });
+}
+
+/**
+ * Actualiza las puertas: el corredor cierra una puerta quedándose encima
+ * un par de segundos, y la puerta se vuelve a abrir sola tras un tiempo.
+ * Cerrada bloquea a ambos jugadores (también el dash), pero no las balas.
  * @param {EstadoPartida} estado
  * @param {number} ahoraMs
  */
 export function actualizarPuertas(estado, ahoraMs) {
+  const corredor = estado.jugadores.corredor;
   const jugadores = Object.values(estado.jugadores);
 
   for (const puerta of estado.mapa.puertas) {
-    if (hayJugadorCerca(puerta, jugadores)) {
-      puerta.abierta = true;
-      puerta.cierraEnMs = null;
-    } else if (puerta.abierta) {
-      programarCierre(puerta, ahoraMs);
-      cerrarSiVence(puerta, ahoraMs);
+    if (!puerta.abierta) {
+      reabrirSiCorresponde(puerta, ahoraMs);
+    } else if (cumplioPermanencia(puerta, corredor, ahoraMs)) {
+      cerrarPuerta(puerta, jugadores, ahoraMs);
+      notificar(estado, "puerta-cerrada");
     }
   }
 }

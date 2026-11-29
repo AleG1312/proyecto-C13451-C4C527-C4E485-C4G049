@@ -1,3 +1,5 @@
+import { reiniciarPuertas } from "./puertas.js";
+
 /**
  * Indica si las zonas de ambos jugadores están en contacto.
  * @param {import("../estado/tipos.js").Jugador} primero
@@ -85,5 +87,6 @@ export function prepararSiguienteRonda(estado) {
   estado.entradas.saltosSolicitados.corredor = null;
   estado.entradas.saltosSolicitados.atrapador = null;
   estado.entradas.disparoSolicitado = false;
+  reiniciarPuertas(estado.mapa);
   estado.fase = "preparacion";
 }

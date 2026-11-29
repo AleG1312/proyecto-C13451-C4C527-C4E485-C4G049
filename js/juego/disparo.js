@@ -1,4 +1,4 @@
-import { obtenerObstaculos, obtenerRectangulo } from "./colisiones.js";
+import { obtenerRectangulo } from "./colisiones.js";
 import { estaDisponible, iniciarRecarga, ralentizar } from "./recargas.js";
 import { notificar } from "../estado/realimentacion.js";
 
@@ -73,18 +73,23 @@ function distanciaHastaRectangulo(origen, direccion, rectangulo) {
 }
 
 /**
- * Distancia al obstáculo más cercano; si no hay, la diagonal del mapa.
+ * Distancia hasta el borde del mapa. La bala atraviesa paredes y puertas
+ * (que solo bloquean a los jugadores) y se detiene al salir del escenario.
  * @param {Vector} origen
  * @param {Vector} direccion
  * @param {Mapa} mapa
  * @returns {number}
  */
-function distanciaHastaPared(origen, direccion, mapa) {
-  const distancias = obtenerObstaculos(mapa)
-    .map((obstaculo) => distanciaHastaRectangulo(origen, direccion, obstaculo))
-    .filter((distancia) => distancia !== null);
+function distanciaHastaBorde(origen, direccion, mapa) {
+  const limites = { x: mapa.ancho, y: mapa.alto };
+  const distancias = ["x", "y"]
+    .filter((eje) => direccion[eje] !== 0)
+    .map((eje) => {
+      const borde = direccion[eje] > 0 ? limites[eje] : 0;
+      return (borde - origen[eje]) / direccion[eje];
+    });
 
-  return Math.min(Math.hypot(mapa.ancho, mapa.alto), ...distancias);
+  return Math.min(...distancias);
 }
 
 /**
@@ -113,7 +118,7 @@ export function actualizarDisparo(estado, ahoraMs) {
     return;
   }
 
-  const alcance = distanciaHastaPared(origen, direccion, estado.mapa);
+  const alcance = distanciaHastaBorde(origen, direccion, estado.mapa);
   const impacto = distanciaHastaRectangulo(
     origen,
     direccion,
