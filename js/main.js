@@ -72,14 +72,11 @@ function finalizarPartidaDesdePausa() {
   window.location.assign("fin_de_partida.html");
 }
 
-/** Inicia los controles y el ciclo cuando el documento está disponible. */
-async function iniciarJuego() {
-  const canvas = document.querySelector("#juego");
-
-  if (!(canvas instanceof HTMLCanvasElement)) {
-    throw new Error("No se encontró el canvas del juego.");
-  }
-
+/**
+ * Recupera la partida guardada o aplica la configuración de una nueva, y
+ * avanza a la siguiente ronda si se viene de la pantalla de fin de ronda.
+ */
+function prepararEstado() {
   const habiaPartida = restaurarEstadoPartida(estadoPartida);
 
   if (!habiaPartida) {
@@ -98,7 +95,28 @@ async function iniciarJuego() {
     // Se guarda ya la ronda nueva: si se recarga la página, no se salta otra.
     guardarEstadoPartida(estadoPartida);
   }
+}
 
+/**
+ * Busca el canvas del juego en el documento.
+ * @returns {HTMLCanvasElement}
+ */
+function obtenerCanvas() {
+  const canvas = document.querySelector("#juego");
+
+  if (!(canvas instanceof HTMLCanvasElement)) {
+    throw new Error("No se encontró el canvas del juego.");
+  }
+
+  return canvas;
+}
+
+/**
+ * Registra los controles y la pausa, y prepara el dibujo de cada cuadro.
+ * @param {HTMLCanvasElement} canvas
+ * @returns {Promise<() => void>} Función que dibuja el estado actual.
+ */
+async function prepararInterfaz(canvas) {
   const menuPausa = configurarMenuPausa(
     estadoPartida,
     finalizarPartidaDesdePausa,
@@ -111,6 +129,15 @@ async function iniciarJuego() {
     renderizarCanvas();
     atenderEventosNuevos(estadoPartida);
   }
+
+  return renderizar;
+}
+
+/** Inicia los controles y el ciclo cuando el documento está disponible. */
+async function iniciarJuego() {
+  const canvas = obtenerCanvas();
+  prepararEstado();
+  const renderizar = await prepararInterfaz(canvas);
 
   limpiarRealimentacion(estadoPartida);
   prepararSonidos();

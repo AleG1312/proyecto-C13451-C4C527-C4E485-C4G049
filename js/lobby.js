@@ -19,7 +19,6 @@ if (!(contador instanceof HTMLTimeElement) ||
 
 const instanteFinalMs = Date.now() + DURACION_ESPERA_MS;
 let partidaIniciada = false;
-let intervaloCuentaRegresiva;
 
 // Conserva las opciones recibidas desde la configuración de sala. Si la URL
 // no trae opciones (por ejemplo, desde "Jugar de nuevo"), se mantienen las
@@ -76,7 +75,7 @@ botonVolver.addEventListener("click", (evento) => {
 
 // Muestra 0:30 de inmediato y mantiene el conteo sincronizado.
 actualizarCuentaRegresiva();
-intervaloCuentaRegresiva = window.setInterval(
+const intervaloCuentaRegresiva = window.setInterval(
   actualizarCuentaRegresiva,
   INTERVALO_ACTUALIZACION_MS,
 );

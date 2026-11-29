@@ -17,6 +17,7 @@ export function guardarEstadoPartida(estado) {
       },
       puntero: { ...estado.entradas.puntero },
       disparoSolicitado: false,
+      dashSolicitado: false,
     },
   };
 
@@ -50,6 +51,7 @@ export function restaurarEstadoPartida(estado) {
       atrapador: null,
     };
     estado.entradas.disparoSolicitado = false;
+    estado.entradas.dashSolicitado = false;
     return true;
   } catch {
     // Un estado ilegible se descarta para permitir una partida nueva.

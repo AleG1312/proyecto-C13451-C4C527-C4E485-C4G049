@@ -93,6 +93,32 @@ function distanciaHastaBorde(origen, direccion, mapa) {
 }
 
 /**
+ * Calcula hasta dónde llega la bala y, si acierta, ralentiza al corredor.
+ * @param {EstadoPartida} estado
+ * @param {Vector} origen
+ * @param {Vector} direccion
+ * @param {number} ahoraMs
+ * @returns {{acerto: boolean, distancia: number}}
+ */
+function resolverTrayectoria(estado, origen, direccion, ahoraMs) {
+  const { corredor } = estado.jugadores;
+  const alcance = distanciaHastaBorde(origen, direccion, estado.mapa);
+  const impacto = distanciaHastaRectangulo(
+    origen,
+    direccion,
+    obtenerRectangulo(corredor),
+  );
+  const acerto = impacto !== null && impacto < alcance;
+
+  if (acerto) {
+    ralentizar(corredor, ahoraMs, RALENTIZACION_CORREDOR_MS);
+  }
+
+  notificar(estado, acerto ? "disparo-acierto" : "disparo-fallo");
+  return { acerto, distancia: acerto ? impacto : alcance };
+}
+
+/**
  * Resuelve un disparo solicitado; si acierta, ralentiza al corredor.
  * @param {EstadoPartida} estado
  * @param {number} ahoraMs
@@ -104,7 +130,7 @@ export function actualizarDisparo(estado, ahoraMs) {
 
   estado.entradas.disparoSolicitado = false;
 
-  const { atrapador, corredor } = estado.jugadores;
+  const { atrapador } = estado.jugadores;
   const habilidadDisparo = atrapador.habilidades.disparo;
   const origen = calcularOrigen(atrapador);
   const direccion = calcularDireccion(origen, estado.entradas.puntero);
@@ -118,29 +144,19 @@ export function actualizarDisparo(estado, ahoraMs) {
     return;
   }
 
-  const alcance = distanciaHastaBorde(origen, direccion, estado.mapa);
-  const impacto = distanciaHastaRectangulo(
+  const { acerto, distancia } = resolverTrayectoria(
+    estado,
     origen,
     direccion,
-    obtenerRectangulo(corredor),
+    ahoraMs,
   );
-  const acerto = impacto !== null && impacto < alcance;
-
-  if (acerto) {
-    ralentizar(corredor, ahoraMs, RALENTIZACION_CORREDOR_MS);
-    notificar(estado, "disparo-acierto");
-  } else {
-    notificar(estado, "disparo-fallo");
-  }
-
-  const distanciaFinal = acerto ? impacto : alcance;
   estado.ultimoDisparo = {
     origen,
     acerto,
     instanteMs: ahoraMs,
     destino: {
-      x: origen.x + direccion.x * distanciaFinal,
-      y: origen.y + direccion.y * distanciaFinal,
+      x: origen.x + direccion.x * distancia,
+      y: origen.y + direccion.y * distancia,
     },
   };
 

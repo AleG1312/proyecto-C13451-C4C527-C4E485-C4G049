@@ -10,6 +10,10 @@ const DELTA_MAXIMO_MS = 100;
 export function iniciarCicloJuego(estado, actualizar, renderizar) {
   let instanteAnteriorMs = performance.now();
 
+  /**
+   * Avanza la partida un cuadro y la vuelve a dibujar.
+   * @param {DOMHighResTimeStamp} instanteMs - Instante que entrega el navegador.
+   */
   function ejecutarCuadro(instanteMs) {
     // El primer cuadro puede traer un instante anterior al inicial: un delta
     // negativo hundía a los jugadores en el piso y los lanzaba a los bordes.

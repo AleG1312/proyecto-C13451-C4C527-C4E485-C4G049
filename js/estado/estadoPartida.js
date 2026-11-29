@@ -100,6 +100,9 @@ export const estadoPartida = {
   // Identificador del ganador cuando termina la partida.
   ganadorPartida: null,
 
+  // Último disparo del atrapador, para dibujar su trazo durante un instante.
+  ultimoDisparo: null,
+
   // Distingue una partida terminada desde el menú de pausa.
   finalizacionManual: false,
 
@@ -118,5 +121,6 @@ export const estadoPartida = {
     },
     puntero: { x: 0, y: 0 },
     disparoSolicitado: false,
+    dashSolicitado: false,
   },
 };

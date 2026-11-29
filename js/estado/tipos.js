@@ -86,6 +86,25 @@
  */
 
 /**
+ * Último disparo del atrapador, guardado para dibujar su trazo.
+ * @typedef {Object} Disparo
+ * @property {Vector} origen - Centro del atrapador al disparar.
+ * @property {Vector} destino - Punto de impacto o borde del mapa.
+ * @property {boolean} acerto - Indica si alcanzó al corredor.
+ * @property {number} instanteMs - Momento de la ronda en que se disparó.
+ */
+
+/**
+ * Entradas de ambos jugadores que las mecánicas consultan en cada cuadro.
+ * @typedef {Object} Entradas
+ * @property {Set<string>} teclasPresionadas - Teclas mantenidas.
+ * @property {{corredor: number|null, atrapador: number|null}} saltosSolicitados - Instante del último intento de salto.
+ * @property {Vector} puntero - Posición del ratón dentro del canvas.
+ * @property {boolean} disparoSolicitado - El atrapador hizo clic.
+ * @property {boolean} dashSolicitado - El corredor presionó la tecla de dash.
+ */
+
+/**
  * Estado completo y única fuente de verdad de la partida.
  * @typedef {Object} EstadoPartida
  * @property {"preparacion"|"jugando"|"pausado"|"fin-ronda"|"fin-partida"} fase
@@ -97,7 +116,8 @@
  * @property {"corredor"|"atrapador"|null} ganadorPartida
  * @property {boolean} finalizacionManual - Indica si se terminó desde la pausa.
  * @property {Realimentacion} realimentacion
- * @property {{teclasPresionadas: Set<string>, saltosSolicitados: {corredor: number|null, atrapador: number|null}, puntero: Vector, disparoSolicitado: boolean}} entradas
+ * @property {Disparo|null} ultimoDisparo - Trazo del último disparo.
+ * @property {Entradas} entradas
  */
 
 // Este archivo solo documenta tipos y no ejecuta comportamiento.

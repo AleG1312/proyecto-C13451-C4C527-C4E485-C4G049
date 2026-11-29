@@ -87,6 +87,8 @@ export function prepararSiguienteRonda(estado) {
   estado.entradas.saltosSolicitados.corredor = null;
   estado.entradas.saltosSolicitados.atrapador = null;
   estado.entradas.disparoSolicitado = false;
+  estado.entradas.dashSolicitado = false;
+  estado.ultimoDisparo = null;
   reiniciarPuertas(estado.mapa);
   estado.fase = "preparacion";
 }

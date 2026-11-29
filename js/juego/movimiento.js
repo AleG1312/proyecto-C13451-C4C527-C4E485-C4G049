@@ -176,10 +176,10 @@ function resolverColisionHorizontal(jugador, mapa, incluirPuertas) {
   }
 
   if (jugador.velocidad.x > 0) {
-    jugador.posicion.x = Math.min(...colisiones.map((o) => o.x)) -
+    jugador.posicion.x = Math.min(...colisiones.map((obstaculo) => obstaculo.x)) -
       jugador.ancho;
   } else if (jugador.velocidad.x < 0) {
-    jugador.posicion.x = Math.max(...colisiones.map((o) => o.x + o.ancho));
+    jugador.posicion.x = Math.max(...colisiones.map((obstaculo) => obstaculo.x + obstaculo.ancho));
   } else {
     expulsarHorizontal(jugador, colisiones);
   }
@@ -230,17 +230,17 @@ function resolverColisionVertical(jugador, mapa, incluirPuertas) {
 
   if (jugador.velocidad.y >= 0) {
     // Cayendo: se apoya sobre el obstáculo más alto por cuya parte superior entró.
-    const porArriba = colisiones.filter((o) => entroPorArriba(caja, o));
+    const porArriba = colisiones.filter((obstaculo) => entroPorArriba(caja, obstaculo));
     const candidatos = porArriba.length > 0 ? porArriba : colisiones;
-    jugador.posicion.y = Math.min(...candidatos.map((o) => o.y)) -
+    jugador.posicion.y = Math.min(...candidatos.map((obstaculo) => obstaculo.y)) -
       jugador.alto;
     jugador.velocidad.y = 0;
     jugador.estaEnSuelo = true;
   } else {
     // Subiendo: se golpea la cabeza en el obstáculo más bajo por cuya base entró.
-    const porAbajo = colisiones.filter((o) => !entroPorArriba(caja, o));
+    const porAbajo = colisiones.filter((obstaculo) => !entroPorArriba(caja, obstaculo));
     const candidatos = porAbajo.length > 0 ? porAbajo : colisiones;
-    jugador.posicion.y = Math.max(...candidatos.map((o) => o.y + o.alto));
+    jugador.posicion.y = Math.max(...candidatos.map((obstaculo) => obstaculo.y + obstaculo.alto));
     jugador.velocidad.y = 0;
   }
 }
