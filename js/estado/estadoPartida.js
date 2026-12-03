@@ -7,8 +7,8 @@ import { construirMapa, obtenerPosicionesIniciales } from "../juego/mapa.js";
 // margen en las puertas y en los corredores de una celda de alto.
 const ANCHO_MAPA_PX = 960;
 const ALTO_MAPA_PX = 540;
-const ANCHO_JUGADOR_PX = 32;
-const ALTO_JUGADOR_PX = 40;
+const ANCHO_JUGADOR_PX = 24;
+const ALTO_JUGADOR_PX = 24;
 
 const mapaInicial = construirMapa(ANCHO_MAPA_PX, ALTO_MAPA_PX);
 const posicionesIniciales = obtenerPosicionesIniciales(

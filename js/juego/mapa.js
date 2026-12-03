@@ -39,7 +39,7 @@ const SIMBOLO_PUERTA = "|";
 
 // Celdas de aparición: corredor abajo a la izquierda y atrapador abajo a la derecha.
 // Ambas quedan sobre el piso con espacio libre alrededor (el jugador mide
-// 32x40, menos que una celda de 40x45, así que cabe en corredores de una celda).
+// 24x24, menos que una celda de 40x45, así que cabe en corredores de una celda).
 const CELDA_INICIAL_CORREDOR = { columna: 4, fila: 10 };
 const CELDA_INICIAL_ATRAPADOR = { columna: 17, fila: 10 };
 

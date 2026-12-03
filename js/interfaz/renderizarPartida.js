@@ -3,7 +3,8 @@ import { crearPaletaMapa, dibujarMapa } from "./dibujarMapa.js";
 import { dibujarEfectos } from "./efectos.js";
 import { crearSelectorCuadro } from "./animacionPersonajes.js";
 
-const TAMANO_SPRITE_PX = 32;
+// El sprite sobresale de la caja física, centrado y con los pies alineados.
+const TAMANO_SPRITE_PX = 40;
 
 /**
  * Carga una imagen antes de intentar dibujarla.

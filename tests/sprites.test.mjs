@@ -102,7 +102,7 @@ test("los cuatro documentos usan der_0 en todas las imágenes estáticas", () =>
   }
 });
 
-test("restaurar una partida antigua conserva los sprites actuales", () => {
+test("restaurar una partida antigua actualiza sprites y cajas conservando los pies", () => {
   const almacen = new Map();
   globalThis.sessionStorage = {
     getItem: (clave) => almacen.get(clave) ?? null,
@@ -112,18 +112,42 @@ test("restaurar una partida antigua conserva los sprites actuales", () => {
     const anterior = estadoFresco();
     anterior.jugadores.corredor.apariencia = { imagen: "assets/creeper-azul.jpg" };
     anterior.jugadores.atrapador.apariencia = { imagen: "assets/creeper-verde.jpg" };
+    for (const jugador of Object.values(anterior.jugadores)) {
+      jugador.ancho = 32;
+      jugador.alto = 40;
+      jugador.posicionInicial.y = 455;
+      jugador.posicion.y = 455;
+    }
     guardarEstadoPartida(anterior);
     const destino = estadoFresco();
     assert.equal(restaurarEstadoPartida(destino), true);
     for (const rol of ["corredor", "atrapador"]) {
-      assert.deepEqual(destino.jugadores[rol].apariencia, estadoPartida.jugadores[rol].apariencia);
+      const jugador = destino.jugadores[rol];
+      const guardado = anterior.jugadores[rol];
+      assert.deepEqual(jugador.apariencia, estadoPartida.jugadores[rol].apariencia);
+      assert.equal(jugador.ancho, 24);
+      assert.equal(jugador.alto, 24);
+      assert.equal(jugador.posicion.x + jugador.ancho / 2,
+        guardado.posicion.x + guardado.ancho / 2);
+      assert.equal(jugador.posicion.y + jugador.alto,
+        guardado.posicion.y + guardado.alto);
+      assert.deepEqual(jugador.posicionInicial, estadoPartida.jugadores[rol].posicionInicial);
+    }
+    // Restaurar otra vez el formato actual no debe volver a desplazarlo.
+    guardarEstadoPartida(destino);
+    const segundaRestauracion = estadoFresco();
+    assert.equal(restaurarEstadoPartida(segundaRestauracion), true);
+    assert.deepEqual(segundaRestauracion.jugadores, destino.jugadores);
+    prepararSiguienteRonda(segundaRestauracion);
+    for (const jugador of Object.values(segundaRestauracion.jugadores)) {
+      assert.equal(jugador.posicion.y, 471);
     }
   } finally {
     delete globalThis.sessionStorage;
   }
 });
 
-test("el renderizador precarga los doce PNG y dibuja a 32x32 alineado a los pies", async () => {
+test("el renderizador precarga doce PNG y dibuja a 40x40 sobre cajas de 24x24", async () => {
   const cargadas = [];
   const dibujos = [];
   globalThis.window = { matchMedia: () => ({ matches: false }) };
@@ -158,10 +182,14 @@ test("el renderizador precarga los doce PNG y dibuja a 32x32 alineado a los pies
     dibujos.forEach(([, x, y, ancho, alto], indice) => {
       const rol = indice === 0 ? "corredor" : "atrapador";
       const jugador = estado.jugadores[rol];
-      assert.equal(x, jugador.posicion.x);
+      assert.equal(jugador.ancho, 24);
+      assert.equal(jugador.alto, 24);
+      assert.equal(x, jugador.posicion.x - 8);
+      assert.equal(y, jugador.posicion.y - 16);
+      assert.equal(x + ancho / 2, jugador.posicion.x + jugador.ancho / 2);
       assert.equal(y + alto, jugador.posicion.y + jugador.alto);
-      assert.equal(ancho, 32);
-      assert.equal(alto, 32);
+      assert.equal(ancho, 40);
+      assert.equal(alto, 40);
     });
     assert.equal(contexto.imageSmoothingEnabled, false);
   } finally {

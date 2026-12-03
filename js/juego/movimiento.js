@@ -18,7 +18,8 @@ const VELOCIDAD_MAXIMA_HORIZONTAL = 240;
 const ACELERACION_HORIZONTAL = 4000;
 const DESACELERACION_HORIZONTAL = 6000;
 const GRAVEDAD = 1400;
-const ALTURA_SALTO_EN_TAMANOS = 2.5;
+// Independiente de la caja de colisión para conservar el alcance del salto.
+const ALTURA_SALTO_PX = 100;
 
 // Ventana de n ms para coyote time: permite saltar hasta n ms después de dejar 
 // el suelo, y guarda un intento de salto hasta n ms antes de tocar el suelo. 
@@ -111,9 +112,7 @@ function intentarSaltar(jugador, solicitudSaltoEnMs, ahoraMs) {
     return;
   }
 
-  // La velocidad inicial produce una altura de 2.5 veces el personaje.
-  const alturaSalto = jugador.alto * ALTURA_SALTO_EN_TAMANOS;
-  jugador.velocidad.y = -Math.sqrt(2 * GRAVEDAD * alturaSalto);
+  jugador.velocidad.y = -Math.sqrt(2 * GRAVEDAD * ALTURA_SALTO_PX);
   jugador.estaEnSuelo = false;
   jugador.ultimoSaltoEnMs = ahoraMs;
 }

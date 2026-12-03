@@ -44,14 +44,22 @@ export function restaurarEstadoPartida(estado) {
       return false;
     }
 
-    // Los recursos actuales prevalecen sobre las rutas de partidas antiguas.
-    const apariencias = Object.fromEntries(
-      Object.entries(estado.jugadores).map(([rol, jugador]) =>
-        [rol, jugador.apariencia]),
+    // Los recursos y dimensiones actuales prevalecen sobre partidas antiguas.
+    const configuraciones = Object.fromEntries(
+      Object.entries(estado.jugadores).map(([rol, jugador]) => [rol, {
+        apariencia: jugador.apariencia,
+        ancho: jugador.ancho,
+        alto: jugador.alto,
+        posicionInicial: { ...jugador.posicionInicial },
+      }]),
     );
     Object.assign(estado, estadoGuardado);
-    Object.entries(apariencias).forEach(([rol, apariencia]) => {
-      estado.jugadores[rol].apariencia = apariencia;
+    Object.entries(configuraciones).forEach(([rol, configuracion]) => {
+      const jugador = estado.jugadores[rol];
+      // Conserva el centro horizontal y los pies al reducir la caja guardada.
+      jugador.posicion.x += (jugador.ancho - configuracion.ancho) / 2;
+      jugador.posicion.y += jugador.alto - configuracion.alto;
+      Object.assign(jugador, configuracion);
     });
     estado.entradas.teclasPresionadas = new Set();
     estado.entradas.saltosSolicitados = {
