@@ -36,7 +36,10 @@ export const estadoPartida = {
       velocidad: { x: 0, y: 0 },
       ancho: ANCHO_JUGADOR_PX,
       alto: ALTO_JUGADOR_PX,
-      apariencia: { imagen: "assets/creeper-azul.jpg" },
+      apariencia: {
+        imagen: "assets/players/juan_santamaria_der_0.png",
+        prefijo: "juan_santamaria",
+      },
       estaEnSuelo: true,
       ultimoSueloEnMs: 0,
       ultimoSaltoEnMs: 0,
@@ -58,7 +61,10 @@ export const estadoPartida = {
       velocidad: { x: 0, y: 0 },
       ancho: ANCHO_JUGADOR_PX,
       alto: ALTO_JUGADOR_PX,
-      apariencia: { imagen: "assets/creeper-verde.jpg" },
+      apariencia: {
+        imagen: "assets/players/filibustero_der_0.png",
+        prefijo: "filibustero",
+      },
       estaEnSuelo: true,
       ultimoSueloEnMs: 0,
       ultimoSaltoEnMs: 0,

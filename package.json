@@ -6,7 +6,7 @@
   "scripts": {
     "lint:css": "stylelint \"**/*.css\" --allow-empty-input",
     "lint:js": "eslint js tests scripts eslint.config.mjs",
-    "test": "node tests/juego.test.mjs",
+    "test": "node tests/juego.test.mjs && node --test tests/sprites.test.mjs",
     "iconos": "node scripts/generar-iconos.mjs"
   },
   "devDependencies": {

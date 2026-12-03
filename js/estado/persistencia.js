@@ -44,7 +44,15 @@ export function restaurarEstadoPartida(estado) {
       return false;
     }
 
+    // Los recursos actuales prevalecen sobre las rutas de partidas antiguas.
+    const apariencias = Object.fromEntries(
+      Object.entries(estado.jugadores).map(([rol, jugador]) =>
+        [rol, jugador.apariencia]),
+    );
     Object.assign(estado, estadoGuardado);
+    Object.entries(apariencias).forEach(([rol, apariencia]) => {
+      estado.jugadores[rol].apariencia = apariencia;
+    });
     estado.entradas.teclasPresionadas = new Set();
     estado.entradas.saltosSolicitados = {
       corredor: null,

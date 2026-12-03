@@ -32,7 +32,7 @@
  * @property {Vector} velocidad - Movimiento actual.
  * @property {number} ancho - Ancho de la zona de colisión.
  * @property {number} alto - Alto de la zona de colisión.
- * @property {{imagen: string}} apariencia - Recurso visual del personaje.
+ * @property {{imagen: string, prefijo: string}} apariencia - Imagen estática der_0 y prefijo de los sprites del personaje.
  * @property {boolean} estaEnSuelo - Indica si puede saltar.
  * @property {number} ultimoSueloEnMs - Último instante en que estuvo apoyado (coyote time).
  * @property {number} ultimoSaltoEnMs - Instante del último salto (evita doble salto en el apex).
