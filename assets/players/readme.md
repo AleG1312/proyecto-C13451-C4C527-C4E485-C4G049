@@ -1,0 +1,1 @@
+Los sprites de la carpeta players/ se realizaron con la ayuda de la inteligencia artificial de ChatGPT.
