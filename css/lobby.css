@@ -98,53 +98,87 @@
   background-color: var(--color-superficie);
 }
 
-.jugador__rol {
+.jugador__rol,
+.jugador__estado {
   font-size: 0.9rem;
 }
 
-/* El contador combina icono, texto y acción para no depender solo del color. */
-.cuenta-regresiva {
+.jugador__estado {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Un jugador desconectado se atenúa y además lo dice su texto de estado. */
+.jugador--desconectado {
+  border-style: dashed;
+  opacity: 0.7;
+}
+
+/* Solo el anfitrión ve la configuración; el espacio se conserva para que
+   el código siga centrado en el encabezado. */
+.lobby-encabezado__configuracion--oculta {
+  visibility: hidden;
+}
+
+/* Configuración, estado de la sala y el botón del anfitrión. */
+.inicio-partida,
+.historial-sala {
   display: grid;
-  grid-template-columns: auto auto;
-  gap: var(--espacio-sm) var(--espacio-md);
-  align-items: center;
-  justify-content: center;
+  gap: var(--espacio-xs);
+  justify-items: center;
   padding: var(--espacio-sm);
   border: 2px solid var(--color-secundario);
   border-radius: var(--radio-borde);
   background-color: rgb(13 31 66 / 92%);
-}
-
-.cuenta-regresiva__titulo {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-size: 1.25rem;
   text-align: center;
 }
 
-.cuenta-regresiva__tiempo {
-  display: inline-flex;
-  gap: var(--espacio-xs);
-  align-items: center;
-  font-size: 1.75rem;
+.inicio-partida__titulo,
+.historial-sala__titulo {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.inicio-partida__configuracion,
+.inicio-partida__estado,
+.inicio-partida__error {
+  margin: 0;
+}
+
+.inicio-partida__configuracion {
+  font-size: 1.15rem;
   font-weight: 700;
 }
 
-.cuenta-regresiva__icono {
-  width: 3rem;
-  height: 3rem;
-  animation: reloj-pulso 1.5s ease-in-out infinite alternate;
+.inicio-partida__boton {
+  margin-top: var(--espacio-xs);
 }
 
-/* Movimiento básico del reloj; common.css lo elimina con movimiento reducido. */
-@keyframes reloj-pulso {
-  from {
-    transform: scale(1);
-  }
+.inicio-partida__error {
+  color: #ffb3b5;
+  font-weight: 700;
+}
 
-  to {
-    transform: scale(1.08);
-  }
+/* La tabla se desplaza sola en pantallas angostas sin mover la página. */
+.historial-sala {
+  overflow-x: auto;
+}
+
+.historial-sala__tabla th,
+.historial-sala__tabla td {
+  padding: 0.4rem var(--espacio-xs);
+  border-bottom: 1px solid var(--color-secundario);
+  white-space: nowrap;
+}
+
+.historial-sala__tabla th {
+  background-color: var(--color-secundario);
+}
+
+/* Sus reglas de display le ganarían al atributo hidden; esto lo respeta. */
+.historial-sala[hidden],
+.inicio-partida__boton[hidden] {
+  display: none;
 }
 
 /* En tablet y móvil, el mapa pasa arriba y los jugadores quedan debajo. */
@@ -191,20 +225,8 @@
   }
 
   .jugador__avatar {
-    grid-row: 1 / 3;
+    grid-row: 1 / 4;
     width: 4.5rem;
     height: 4.5rem;
-  }
-
-  .cuenta-regresiva {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .cuenta-regresiva__titulo {
-    grid-column: 1;
-  }
-
-  .cuenta-regresiva__tiempo {
-    justify-content: center;
   }
 }

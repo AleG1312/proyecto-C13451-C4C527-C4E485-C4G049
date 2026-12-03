@@ -49,6 +49,58 @@
   animation: bienvenida-flotar 3s ease-in-out infinite alternate;
 }
 
+/* El formulario de ingreso va sobre el menú, en la misma columna. */
+.inicio__acciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-md);
+}
+
+.ingreso {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espacio-sm);
+  padding: var(--espacio-sm);
+  border: 2px solid var(--color-secundario);
+  border-radius: var(--radio-borde);
+  background-color: var(--color-superficie);
+}
+
+.ingreso__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.ingreso__etiqueta {
+  font-weight: 700;
+}
+
+.ingreso__control {
+  width: 100%;
+  min-height: 2.75rem;
+  padding-inline: var(--espacio-xs);
+}
+
+.ingreso__control--codigo {
+  font-family: monospace;
+  font-size: 1.2rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.ingreso__unirse,
+.ingreso__error {
+  grid-column: 1 / -1;
+}
+
+.ingreso__error {
+  margin: 0;
+  color: #ffb3b5;
+  font-weight: 700;
+}
+
 .menu-principal__lista {
   flex-direction: column;
   gap: var(--espacio-sm);
@@ -97,6 +149,10 @@
 }
 
 @media (width <= 24rem) {
+  .ingreso {
+    grid-template-columns: 1fr;
+  }
+
   .usuario,
   .configuracion {
     width: 2.5rem;

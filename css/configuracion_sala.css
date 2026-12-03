@@ -63,6 +63,14 @@
   align-items: start;
 }
 
+/* El error del servidor ocupa la celda libre junto al botón de crear. */
+.formulario-sala__error {
+  align-self: center;
+  margin: 0;
+  color: #ffb3b5;
+  font-weight: 700;
+}
+
 /* Las cajas se mantienen como fieldset en bloque para que la leyenda
    interrumpa el borde superior; el acomodo interno va en el contenido. */
 .selector-mapa,
