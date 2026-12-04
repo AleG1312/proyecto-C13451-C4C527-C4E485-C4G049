@@ -11,38 +11,30 @@
   letter-spacing: 0.08em;
 }
 
-/* La pantalla distribuye título, jugadores, mapa y contador verticalmente. */
+/* La pantalla distribuye título, jugadores, mapa y contador verticalmente.
+   Las tres columnas son las de .sala (jugador, mapa, jugador): así el panel
+   de la partida puede ocupar solo la del mapa y medir lo mismo que la imagen. */
 .lobby {
   display: grid;
+  grid-template-columns: minmax(9rem, 1fr) minmax(20rem, 4fr) minmax(9rem, 1fr);
   gap: var(--espacio-md);
   align-content: center;
 }
 
-.lobby__titulo {
-  margin: 0;
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  line-height: 1;
-  text-align: center;
-  text-shadow:
-    0.15rem 0.15rem 0 var(--color-primario),
-    0 0.4rem 0.8rem rgb(0 0 0 / 50%);
+.lobby > * {
+  grid-column: 1 / -1;
 }
+
+/* .lobby__titulo toma tamaño y sombra del h1 común (css/common.css). */
 
 /* En escritorio, el mapa ocupa el centro y cada jugador un lateral. */
 .sala {
   display: grid;
-  grid-template-areas:
-    "titulo titulo titulo"
-    "corredor mapa atrapador";
-  grid-template-columns: minmax(9rem, 1fr) minmax(20rem, 4fr) minmax(9rem, 1fr);
+  grid-template-areas: "corredor mapa atrapador";
+  grid-template-columns: subgrid;
   gap: var(--espacio-md);
   align-items: center;
-}
-
-.sala__titulo {
-  grid-area: titulo;
-  margin: 0;
-  text-align: center;
+  animation: lobby-aparecer 400ms ease-out both;
 }
 
 .sala__mapa {
@@ -89,9 +81,14 @@
   font-size: 1.05rem;
 }
 
+/* min() evita que el círculo desborde la columna lateral cuando se angosta;
+   aspect-ratio lo mantiene redondo aunque se encoja. El padding agranda solo
+   el círculo: el personaje conserva el tamaño que tenía con 6rem. */
 .jugador__avatar {
-  width: 6rem;
-  height: 6rem;
+  width: min(100%, 7.5rem);
+  height: auto;
+  aspect-ratio: 1;
+  padding: 0.75rem;
   border: 0.2rem solid var(--color-texto);
   border-radius: 50%;
   object-fit: contain;
@@ -131,6 +128,12 @@
   border-radius: var(--radio-borde);
   background-color: rgb(13 31 66 / 92%);
   text-align: center;
+  animation: lobby-aparecer 400ms ease-out 150ms both;
+}
+
+/* El panel de la partida va solo en la columna del mapa, con su mismo ancho. */
+.inicio-partida {
+  grid-column: 2;
 }
 
 .inicio-partida__titulo,
@@ -162,6 +165,7 @@
 /* La tabla se desplaza sola en pantallas angostas sin mover la página. */
 .historial-sala {
   overflow-x: auto;
+  animation-delay: 300ms;
 }
 
 .historial-sala__tabla th,
@@ -181,11 +185,31 @@
   display: none;
 }
 
+/* Al cargar, los paneles entran uno tras otro, como en reglas y créditos.
+   El historial anima al quitarle "hidden", cuando llega el primer resultado. */
+@keyframes lobby-aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
 /* En tablet y móvil, el mapa pasa arriba y los jugadores quedan debajo. */
 @media (width <= 48rem) {
+  .lobby {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* El panel sigue midiendo lo mismo que el mapa, que aquí llega hasta 38rem. */
+  .inicio-partida {
+    grid-column: 1;
+    width: 100%;
+    max-width: 38rem;
+    justify-self: center;
+  }
+
   .sala {
     grid-template-areas:
-      "titulo titulo"
       "mapa mapa"
       "corredor atrapador";
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -211,7 +235,6 @@
 
   .sala {
     grid-template-areas:
-      "titulo"
       "mapa"
       "corredor"
       "atrapador";
@@ -220,13 +243,13 @@
 
   .jugador {
     display: grid;
-    grid-template-columns: 4.5rem minmax(0, 1fr);
+    grid-template-columns: 5.5rem minmax(0, 1fr);
     text-align: left;
   }
 
   .jugador__avatar {
     grid-row: 1 / 4;
-    width: 4.5rem;
-    height: 4.5rem;
+    width: 5.5rem;
+    padding: 0.5rem;
   }
 }

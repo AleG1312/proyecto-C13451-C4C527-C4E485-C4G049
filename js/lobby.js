@@ -126,14 +126,13 @@ function mostrarInicio(sala) {
     `${totalRondas} ${totalRondas === 1 ? "ronda" : "rondas"} de ${duracionSegundos} s.`;
 
   if (!completa) {
-    textoEstado.textContent =
-      `Comparte el código ${sala.codigo} para que entre el otro jugador.`;
+    textoEstado.textContent = "Esperando al otro jugador.";
   } else if (!listos) {
-    textoEstado.textContent = "Un jugador se desconectó. Se espera a que vuelva.";
+    textoEstado.textContent = "Un jugador se desconectó.";
   } else if (sala.esAnfitrion) {
-    textoEstado.textContent = "Todo listo. Inicia la partida cuando quieras.";
+    textoEstado.textContent = "Inicia la partida cuando quieras.";
   } else {
-    textoEstado.textContent = "Todo listo. Esperando a que el anfitrión inicie.";
+    textoEstado.textContent = "Esperando a que el anfitrión inicie.";
   }
 
   botonInicio.hidden = !sala.esAnfitrion;
