@@ -1,4 +1,9 @@
+import { enviar } from "../red/conexion.js";
+import { ACCIONES, EVENTOS_CLIENTE } from "../red/protocolo.js";
+
 // Teclas acordadas para que ambos jugadores puedan actuar al mismo tiempo.
+// El servidor las traduce a acciones según el rol de quien las envía; aquí
+// solo se envían acciones abstractas, nunca se modifica el estado local.
 export const CONTROLES = Object.freeze({
   corredor: Object.freeze({
     izquierda: "KeyA",
@@ -17,109 +22,137 @@ export const CONTROLES = Object.freeze({
   pausa: "Escape",
 });
 
-// Teclas cuyo comportamiento normal interferiría con la partida.
-const TECLAS_DEL_JUEGO = new Set([
-  ...Object.values(CONTROLES.corredor),
-  ...Object.values(CONTROLES.atrapador),
-  CONTROLES.pausa,
-]);
-
 /** @typedef {import("../estado/tipos.js").EstadoPartida} EstadoPartida */
 
 /**
- * Guarda el instante del intento de salto (jump buffering) o pide un dash.
- * Cada pulsación genera un solo intento; las repeticiones se ignoran.
- * @param {EstadoPartida} estado
- * @param {string} codigo - Código de la tecla presionada.
+ * Menú local que se abre con Escape.
+ * @typedef {Object} MenuLocal
+ * @property {() => void} alternar - Abre o cierra el menú.
+ * @property {() => boolean} estaAbierto - Indica si el menú está visible.
  */
-function registrarAccion(estado, codigo) {
-  const { saltosSolicitados } = estado.entradas;
 
-  if (codigo === CONTROLES.corredor.salto) {
-    saltosSolicitados.corredor = estado.tiempo.transcurridoMs;
-  } else if (codigo === CONTROLES.atrapador.salto) {
-    saltosSolicitados.atrapador = estado.tiempo.transcurridoMs;
-  } else if (codigo === CONTROLES.corredor.dash) {
-    estado.entradas.dashSolicitado = true;
-  }
+// Acción mantenida ("izquierda", "derecha"...) que corresponde a cada tecla.
+const ACCION_POR_TECLA = new Map([
+  [CONTROLES.corredor.izquierda, "izquierda"],
+  [CONTROLES.corredor.derecha, "derecha"],
+  [CONTROLES.corredor.salto, "salto"],
+  [CONTROLES.corredor.descenso, "descenso"],
+  [CONTROLES.atrapador.izquierda, "izquierda"],
+  [CONTROLES.atrapador.derecha, "derecha"],
+  [CONTROLES.atrapador.salto, "salto"],
+  [CONTROLES.atrapador.descenso, "descenso"],
+]);
+
+// Teclas cuyo comportamiento normal interferiría con la partida.
+const TECLAS_DEL_JUEGO = new Set([
+  ...ACCION_POR_TECLA.keys(),
+  CONTROLES.corredor.dash,
+  CONTROLES.pausa,
+]);
+
+// Última posición del puntero dentro del canvas, para los disparos.
+const puntero = { x: 0, y: 0 };
+
+/**
+ * Envía una acción abstracta al servidor, que es quien decide si vale.
+ * @param {Object} accion - Una acción de ACCIONES.
+ */
+function enviarAccion(accion) {
+  enviar(EVENTOS_CLIENTE.accion, accion);
 }
 
 /**
- * Atiende una tecla presionada: pausa, acciones y teclas mantenidas.
+ * Atiende una tecla presionada: abre el menú local o manda la acción.
  * @param {KeyboardEvent} evento
  * @param {EstadoPartida} estado
- * @param {() => void} alternarPausa
+ * @param {MenuLocal} menu
  */
-function atenderTeclaPresionada(evento, estado, alternarPausa) {
+function atenderTeclaPresionada(evento, estado, menu) {
   if (TECLAS_DEL_JUEGO.has(evento.code)) {
     evento.preventDefault();
   }
 
   if (evento.code === CONTROLES.pausa && !evento.repeat) {
-    alternarPausa();
+    menu.alternar();
     return;
   }
 
-  if (estado.fase !== "jugando") {
+  // Con el menú abierto no se juega; las teclas se sueltan al cerrar.
+  if (menu.estaAbierto() || estado.fase !== "jugando" || evento.repeat) {
     return;
   }
 
-  if (!evento.repeat) {
-    registrarAccion(estado, evento.code);
+  if (evento.code === CONTROLES.corredor.dash) {
+    enviarAccion({ tipo: ACCIONES.habilidad });
+    return;
   }
 
-  estado.entradas.teclasPresionadas.add(evento.code);
+  const tipo = ACCION_POR_TECLA.get(evento.code);
+
+  if (tipo !== undefined) {
+    enviarAccion({ tipo, activa: true });
+  }
 }
 
 /**
- * Suelta todas las teclas y saltos pendientes, por ejemplo al perder el foco.
- * @param {EstadoPartida} estado
+ * Atiende una tecla soltada: libera la acción mantenida en el servidor,
+ * aunque el menú esté abierto o la ronda ya no siga activa.
+ * @param {KeyboardEvent} evento
  */
-function soltarTeclas(estado) {
-  estado.entradas.teclasPresionadas.clear();
-  estado.entradas.saltosSolicitados.corredor = null;
-  estado.entradas.saltosSolicitados.atrapador = null;
+function atenderTeclaSoltada(evento) {
+  const tipo = ACCION_POR_TECLA.get(evento.code);
+
+  if (tipo !== undefined) {
+    enviarAccion({ tipo, activa: false });
+  }
+}
+
+/** Suelta todas las acciones mantenidas, por ejemplo al perder el foco. */
+function soltarAcciones() {
+  for (const tipo of new Set(ACCION_POR_TECLA.values())) {
+    enviarAccion({ tipo, activa: false });
+  }
 }
 
 /**
  * Convierte la posición del puntero a coordenadas internas del canvas.
  * @param {PointerEvent} evento
  * @param {HTMLCanvasElement} canvas
- * @param {EstadoPartida} estado
  */
-function actualizarPuntero(evento, canvas, estado) {
+function actualizarPuntero(evento, canvas) {
   const limites = canvas.getBoundingClientRect();
-  estado.entradas.puntero.x =
-    ((evento.clientX - limites.left) * canvas.width) / limites.width;
-  estado.entradas.puntero.y =
-    ((evento.clientY - limites.top) * canvas.height) / limites.height;
+  puntero.x = ((evento.clientX - limites.left) * canvas.width) / limites.width;
+  puntero.y = ((evento.clientY - limites.top) * canvas.height) / limites.height;
 }
 
 /**
- * Registra los controles de teclado y ratón mediante eventos.
+ * Registra los controles de teclado y ratón: cada pulsación se traduce a una
+ * acción abstracta que se envía al servidor con el mensaje "accion".
  * @param {EstadoPartida} estado
  * @param {HTMLCanvasElement} canvas
- * @param {() => void} alternarPausa
+ * @param {MenuLocal} menu
  */
-export function registrarControles(estado, canvas, alternarPausa) {
+export function registrarControles(estado, canvas, menu) {
   window.addEventListener("keydown", (evento) => {
-    atenderTeclaPresionada(evento, estado, alternarPausa);
+    atenderTeclaPresionada(evento, estado, menu);
   });
 
   window.addEventListener("keyup", (evento) => {
-    estado.entradas.teclasPresionadas.delete(evento.code);
+    atenderTeclaSoltada(evento);
   });
 
-  // Evita que una tecla quede activa si la ventana pierde el foco.
-  window.addEventListener("blur", () => soltarTeclas(estado));
+  // Evita que una tecla quede activa en el servidor si la ventana pierde el foco.
+  window.addEventListener("blur", soltarAcciones);
 
   canvas.addEventListener("pointermove", (evento) => {
-    actualizarPuntero(evento, canvas, estado);
+    actualizarPuntero(evento, canvas);
   });
 
   canvas.addEventListener("pointerdown", (evento) => {
-    if (evento.button === 0 && estado.fase === "jugando") {
-      estado.entradas.disparoSolicitado = true;
+    if (evento.button !== 0 || menu.estaAbierto() || estado.fase !== "jugando") {
+      return;
     }
+
+    enviarAccion({ tipo: ACCIONES.disparo, x: puntero.x, y: puntero.y });
   });
 }
