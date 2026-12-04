@@ -429,8 +429,19 @@ export function crearGestorSalas(io, ganchos = {}) {
       }
 
       sala.fase = FASES.jugando;
+      try {
+        alIniciar(sala);
+      } catch (error) {
+        alDetener(sala);
+        sala.partida = null;
+        sala.fase = FASES.espera;
+        console.error(`No se pudo iniciar la sala ${sala.codigo}:`, error);
+        enviarError("JUGADA_INVALIDA");
+        emitirSala(sala);
+        return;
+      }
+
       console.log(`Sala ${sala.codigo}: partida iniciada`);
-      alIniciar(sala);
       emitirSala(sala);
     });
 
@@ -453,6 +464,7 @@ export function crearGestorSalas(io, ganchos = {}) {
         return;
       }
 
+      alDetener(lugar.sala);
       lugar.sala.partida = null;
       cambiarFase(lugar.sala, FASES.espera);
     });

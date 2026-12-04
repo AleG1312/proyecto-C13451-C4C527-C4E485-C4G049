@@ -2,11 +2,65 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { CONTROLES } from "../js/entrada/controles.js";
 import { crearEstadoPartida } from "../js/estado/estadoPartida.js";
-import { EVENTOS_CLIENTE, FASES } from "../js/red/protocolo.js";
+import {
+  EVENTOS_CLIENTE,
+  EVENTOS_SERVIDOR,
+  FASES,
+} from "../js/red/protocolo.js";
 import {
   crearGestorPartidas,
   crearInstantanea,
 } from "../servidor/partida.js";
+import { crearGestorSalas } from "../servidor/salas.js";
+
+function crearSocketFalso(id) {
+  const manejadores = new Map();
+  const emisiones = [];
+  return {
+    id,
+    data: {},
+    emisiones,
+    on: (evento, manejar) => manejadores.set(evento, manejar),
+    emit: (evento, datos) => emisiones.push({ evento, datos }),
+    join: () => {},
+    leave: () => {},
+    recibir: (evento, datos) => manejadores.get(evento)(datos),
+  };
+}
+
+function crearSalasConDosJugadores(ganchos) {
+  const anfitrion = crearSocketFalso("socket-anfitrion");
+  const invitado = crearSocketFalso("socket-invitado");
+  const sockets = new Map([
+    [anfitrion.id, anfitrion],
+    [invitado.id, invitado],
+  ]);
+  const io = {
+    sockets: { sockets },
+    to: (id) => ({
+      emit: (evento, datos) => sockets.get(id)?.emit(evento, datos),
+    }),
+  };
+  const salas = crearGestorSalas(io, ganchos);
+  salas.atender(anfitrion);
+  salas.atender(invitado);
+  anfitrion.recibir(EVENTOS_CLIENTE.crearSala, {
+    nombre: "Ana",
+    configuracion: { totalRondas: 1, duracionSegundos: 60 },
+  });
+  const vista = anfitrion.emisiones
+    .filter(({ evento }) => evento === EVENTOS_SERVIDOR.sala)
+    .at(-1).datos;
+  invitado.recibir(EVENTOS_CLIENTE.unirse, {
+    codigo: vista.codigo,
+    nombre: "Beto",
+  });
+  return {
+    anfitrion,
+    invitado,
+    sala: salas.obtenerSala(vista.codigo),
+  };
+}
 
 function crearEscenario() {
   let ahora = 0;
@@ -329,4 +383,54 @@ test("alDetener es idempotente y solo cancela recursos de su sala", () => {
   assert.equal(salaObjetivo.partida.esperaSiguienteRonda, null);
   assert.equal(otraSala.partida.intervalo, "intervalo-ajeno");
   assert.equal(otraSala.partida.esperaSiguienteRonda, "espera-ajena");
+});
+
+test("si alIniciar falla la sala vuelve a espera con un error controlado", () => {
+  let detenciones = 0;
+  const errorOriginal = console.error;
+  console.error = () => {};
+
+  try {
+    const escenario = crearSalasConDosJugadores({
+      alIniciar: (sala) => {
+        sala.partida = { intervalo: "parcial" };
+        throw new Error("fallo simulado");
+      },
+      alDetener: () => {
+        detenciones += 1;
+      },
+    });
+
+    escenario.anfitrion.recibir(EVENTOS_CLIENTE.iniciar);
+
+    assert.equal(detenciones, 1);
+    assert.equal(escenario.sala.fase, FASES.espera);
+    assert.equal(escenario.sala.partida, null);
+    const error = escenario.anfitrion.emisiones
+      .filter(({ evento }) => evento === EVENTOS_SERVIDOR.error)
+      .at(-1).datos;
+    assert.equal(error.codigo, "JUGADA_INVALIDA");
+  } finally {
+    console.error = errorOriginal;
+  }
+});
+
+test("volver a la sala detiene la partida antes de descartarla", () => {
+  let partidaAlDetener = null;
+  const escenario = crearSalasConDosJugadores({
+    alIniciar: (sala) => {
+      sala.partida = { estado: {} };
+    },
+    alDetener: (sala) => {
+      partidaAlDetener = sala.partida;
+    },
+  });
+  escenario.anfitrion.recibir(EVENTOS_CLIENTE.iniciar);
+  escenario.sala.fase = FASES.finPartida;
+
+  escenario.anfitrion.recibir(EVENTOS_CLIENTE.volverASala);
+
+  assert.deepEqual(partidaAlDetener, { estado: {} });
+  assert.equal(escenario.sala.partida, null);
+  assert.equal(escenario.sala.fase, FASES.espera);
 });
