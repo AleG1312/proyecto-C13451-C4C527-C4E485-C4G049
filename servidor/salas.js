@@ -55,6 +55,8 @@ const MAXIMO_HISTORIAL_SALA = 10;
  * @typedef {Object} GanchosPartida
  * @property {(sala: Sala) => void} [alIniciar] - El anfitrión inició la partida.
  * @property {(sala: Sala) => void} [alDetener] - La partida se cortó porque alguien salió.
+ * @property {(sala: Sala, jugador: JugadorSala) => void} [alDesconectar]
+ * @property {(sala: Sala, jugador: JugadorSala, socket: import("socket.io").Socket) => void} [alReconectar]
  */
 
 /**
@@ -65,7 +67,12 @@ const MAXIMO_HISTORIAL_SALA = 10;
 export function crearGestorSalas(io, ganchos = {}) {
   /** @type {Map<string, Sala>} */
   const salas = new Map();
-  const { alIniciar = () => {}, alDetener = () => {} } = ganchos;
+  const {
+    alIniciar = () => {},
+    alDetener = () => {},
+    alDesconectar = () => {},
+    alReconectar = () => {},
+  } = ganchos;
 
   /**
    * La sala tal como la ve un jugador: sin los ids secretos de los demás.
@@ -347,6 +354,7 @@ export function crearGestorSalas(io, ganchos = {}) {
 
       if (lugar?.sala === sala) {
         emitirSala(sala);
+        alReconectar(sala, lugar.jugador, socket);
         return;
       }
 
@@ -359,6 +367,7 @@ export function crearGestorSalas(io, ganchos = {}) {
         abandonarSalaActual(socket);
         asociar(socket, sala, ausente);
         emitirSala(sala);
+        alReconectar(sala, ausente, socket);
         return;
       }
 
@@ -400,6 +409,7 @@ export function crearGestorSalas(io, ganchos = {}) {
 
       asociar(socket, sala, jugador);
       emitirSala(sala);
+      alReconectar(sala, jugador, socket);
     });
 
     escuchar(EVENTOS_CLIENTE.iniciar, () => {
@@ -419,8 +429,19 @@ export function crearGestorSalas(io, ganchos = {}) {
       }
 
       sala.fase = FASES.jugando;
+      try {
+        alIniciar(sala);
+      } catch (error) {
+        alDetener(sala);
+        sala.partida = null;
+        sala.fase = FASES.espera;
+        console.error(`No se pudo iniciar la sala ${sala.codigo}:`, error);
+        enviarError("JUGADA_INVALIDA");
+        emitirSala(sala);
+        return;
+      }
+
       console.log(`Sala ${sala.codigo}: partida iniciada`);
-      alIniciar(sala);
       emitirSala(sala);
     });
 
@@ -443,6 +464,7 @@ export function crearGestorSalas(io, ganchos = {}) {
         return;
       }
 
+      alDetener(lugar.sala);
       lugar.sala.partida = null;
       cambiarFase(lugar.sala, FASES.espera);
     });
@@ -467,6 +489,7 @@ export function crearGestorSalas(io, ganchos = {}) {
       const { sala, jugador } = lugar;
       jugador.conectado = false;
       jugador.idSocket = null;
+      alDesconectar(sala, jugador);
       // Al cambiar de pantalla se reconecta en un instante; si no vuelve a
       // tiempo, pierde su lugar y la partida termina.
       jugador.temporizador = setTimeout(() => {

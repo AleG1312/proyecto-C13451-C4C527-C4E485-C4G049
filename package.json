@@ -7,7 +7,7 @@
     "start": "node servidor/index.js",
     "lint:css": "stylelint \"**/*.css\" --allow-empty-input",
     "lint:js": "eslint js servidor tests scripts eslint.config.mjs",
-    "test": "node tests/juego.test.mjs && node --test tests/sprites.test.mjs",
+    "test": "node tests/juego.test.mjs && node --test tests/sprites.test.mjs tests/partida-servidor.test.mjs",
     "iconos": "node scripts/generar-iconos.mjs"
   },
   "devDependencies": {
