@@ -61,21 +61,10 @@ body > footer p {
   margin-block: 0;
 }
 
-/* Título principal con la misma jerarquía grande y el contraste rojo de la
-   pantalla de inicio. */
-.titulo {
-  margin-block: 0;
-  color: var(--color-texto);
-  font-size: clamp(2.25rem, 6vw, 5rem);
-  line-height: 1;
-  text-align: center;
-  text-shadow:
-    0.2rem 0.2rem 0 var(--color-primario),
-    0 0.5rem 1rem rgb(0 0 0 / 55%);
-}
-
-/* El contenido (caja de resumen y menú) se centra como un grupo entre el
-   título y el pie, así el botón queda justo debajo de la caja. */
+/* El contenido (título, caja de resumen y menú) se centra como un grupo
+   entre el encabezado y el pie: el título queda justo encima de la caja y
+   el botón justo debajo, como en las demás pantallas. El título toma tamaño
+   y sombra del h1 común (css/common.css). */
 .contenido {
   display: flex;
   flex-direction: column;
@@ -141,23 +130,11 @@ body > footer p {
 }
 
 /* Bloque de jugador: tarjeta con el nombre, la imagen y el rol, junto al
-   puntaje. Flota en reposo como la imagen de la pantalla de inicio;
-   common.css desactiva la animación con movimiento reducido. */
+   puntaje. Queda quieto. */
 .jugador {
   display: flex;
   align-items: center;
   gap: var(--espacio-md);
-  animation: jugador-flotar 3s ease-in-out infinite alternate;
-}
-
-@keyframes jugador-flotar {
-  from {
-    transform: translateY(0);
-  }
-
-  to {
-    transform: translateY(-0.5rem);
-  }
 }
 
 /* Tarjeta de jugador: nombre junto a la imagen y rol debajo de la imagen. */
@@ -180,12 +157,19 @@ body > footer p {
   margin: 0;
 }
 
+/* El rol ocupa la misma columna que la imagen; se centra para quedar
+   alineado con el círculo. */
+.jugador__tarjeta p {
+  text-align: center;
+}
+
 /* La imagen del jugador es circular con borde claro, igual que
    .jugador__figura img en css/game.css: caja cuadrada fija para que el borde
    redondeado no se deforme en elipse. */
 .jugador img {
-  width: 6rem;
-  height: 6rem;
+  width: 7.5rem;
+  height: 7.5rem;
+  padding: 0.75rem;
   border: 0.2rem solid var(--color-texto);
   border-radius: 50%;
   object-fit: cover;
@@ -242,7 +226,6 @@ body > footer p {
   grid-row: 2;
   justify-self: end;
   flex-direction: row-reverse;
-  animation-delay: -1.5s;
 }
 
 .jugador--segundo .jugador__nombre {
@@ -293,6 +276,24 @@ nav a {
   background-color: var(--color-primario);
 }
 
+/* Al cargar, el resumen y el menú entran uno tras otro, como en reglas y
+   créditos. */
+.resumen,
+body > main nav {
+  animation: fin-ronda-aparecer 400ms ease-out both;
+}
+
+body > main nav {
+  animation-delay: 150ms;
+}
+
+@keyframes fin-ronda-aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
 /* En pantallas estrechas, los jugadores se apilan en una columna y la línea
    que los separa se vuelve horizontal entre ambas tarjetas. */
 @media (width <= 48rem) {
@@ -321,8 +322,9 @@ nav a {
   }
 
   .jugador img {
-    width: 4.5rem;
-    height: 4.5rem;
+    width: 5.5rem;
+    height: 5.5rem;
+    padding: 0.5rem;
   }
 
   .puntaje {
@@ -337,17 +339,14 @@ nav a {
     height: 2.5rem;
   }
 
-  .titulo {
-    font-size: 2rem;
-  }
-
   .resumen {
     padding: var(--espacio-sm);
   }
 
   .jugador img {
-    width: 3.5rem;
-    height: 3.5rem;
+    width: 4.5rem;
+    height: 4.5rem;
+    padding: 0.5rem;
   }
 }
 
@@ -367,10 +366,6 @@ nav a {
     padding-block: var(--espacio-xs);
   }
 
-  .titulo {
-    font-size: clamp(2rem, 4vw, 3rem);
-  }
-
   .resumen {
     gap: var(--espacio-sm);
     padding-block: var(--espacio-sm);
@@ -381,8 +376,9 @@ nav a {
   }
 
   .jugador img {
-    width: 4.5rem;
-    height: 4.5rem;
+    width: 5.5rem;
+    height: 5.5rem;
+    padding: 0.5rem;
   }
 
   .puntaje {

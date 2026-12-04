@@ -6,11 +6,6 @@ import {
 
 /** @typedef {import("./estado/tipos.js").EstadoPartida} EstadoPartida */
 
-const NOMBRES_ROL = Object.freeze({
-  corredor: "Corredor",
-  atrapador: "Atrapador",
-});
-
 const tituloResumen = document.querySelector("#titulo-resumen");
 const nombreCorredor = document.querySelector("#nombre-corredor");
 const nombreAtrapador = document.querySelector("#nombre-atrapador");
@@ -26,7 +21,7 @@ if (!(tituloResumen instanceof HTMLLegendElement) ||
     !(nombreAtrapador instanceof HTMLHeadingElement) ||
     !(puntajeCorredor instanceof HTMLSpanElement) ||
     !(puntajeAtrapador instanceof HTMLSpanElement) ||
-    !(ganadorRonda instanceof HTMLSpanElement) ||
+    !(ganadorRonda instanceof HTMLElement) ||
     !(etiquetaGanador instanceof HTMLElement) ||
     !(motivoRonda instanceof HTMLParagraphElement) ||
     !(accionFinRonda instanceof HTMLAnchorElement)) {
@@ -34,14 +29,13 @@ if (!(tituloResumen instanceof HTMLLegendElement) ||
 }
 
 /**
- * Describe a un jugador por su rol y su nombre, por ejemplo
- * "Atrapador (Filibustero)".
+ * Describe a un jugador solo por su nombre, por ejemplo "Filibustero".
  * @param {EstadoPartida} estado
  * @param {"corredor"|"atrapador"} rol
  * @returns {string}
  */
 function describirJugador(estado, rol) {
-  return `${NOMBRES_ROL[rol]} (${estado.jugadores[rol].nombre})`;
+  return estado.jugadores[rol].nombre;
 }
 
 /**
