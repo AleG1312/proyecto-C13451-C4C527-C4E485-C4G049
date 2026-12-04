@@ -3,7 +3,7 @@
 
 .lobby-encabezado__codigo {
   margin: 0;
-  padding: 0.65rem var(--espacio-sm);
+  padding: 0.3rem var(--espacio-sm);
   border: 2px solid var(--color-secundario);
   border-radius: var(--radio-borde);
   background-color: var(--color-superficie);
@@ -269,11 +269,6 @@
 }
 
 @media (width <= 30rem) {
-  .lobby-encabezado__volver {
-    width: 2.5rem;
-    height: 2.5rem;
-  }
-
   .lobby-encabezado__codigo {
     padding-inline: var(--espacio-xs);
     font-size: 0.9rem;

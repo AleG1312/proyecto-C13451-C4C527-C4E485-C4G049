@@ -4,9 +4,9 @@
 /* El botón de regreso conserva la esquina y tiene el mismo aspecto
    circular que en la pantalla de inicio. */
 .volver img {
-  width: 3rem;
-  height: 3rem;
-  padding: 0.35rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.125rem;
   border: 2px solid var(--color-secundario);
   border-radius: 50%;
   object-fit: contain;
@@ -290,11 +290,6 @@ body > footer p {
 }
 
 @media (width <= 24rem) {
-  .volver img {
-    width: 2.5rem;
-    height: 2.5rem;
-  }
-
   .resumen {
     padding: var(--espacio-sm);
   }

@@ -22,7 +22,7 @@
     <main>
         <h1>Partida</h1>
 
-        <section class="area-juego">
+        <div class="area-juego">
             <!-- Caja del canvas: fieldset con proporción adaptable de 960x540.
                  La leyenda "Ronda 1 de 3" interrumpe el borde superior, como
                  el resumen de fin de ronda. El temporizador se superpone
@@ -46,11 +46,11 @@
                 <!-- Aviso mientras la sala espera a un jugador desconectado. -->
                 <p class="aviso-espera" id="aviso-espera" role="status" hidden="hidden"></p>
             </fieldset>
-        </section>
+        </div>
 
         <!-- Jugadores abajo: uno a la izquierda y otro a la derecha, en la
              misma línea horizontal. -->
-        <section class="jugadores">
+        <div class="jugadores">
             <!-- Jugador 1 (abajo a la izquierda) -->
             <article class="jugador jugador--izquierda">
                 <div class="jugador__figura">
@@ -108,7 +108,7 @@
                     </p>
                 </div>
             </article>
-        </section>
+        </div>
     </main>
 
     <!-- Menú local: no pausa al otro jugador porque no se avisa al servidor. -->

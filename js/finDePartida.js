@@ -148,7 +148,7 @@ function mostrarHistorialSala() {
   const propio = sala.jugadores.find((jugador) => jugador.propio);
   const nombrePropio = propio?.nombre ?? "";
   const historial = [...sala.historial].sort(
-    (a, b) => puntosPropiosSala(b, nombrePropio) - puntosPropiosSala(a, nombrePropio),
+    (primero, segundo) => puntosPropiosSala(segundo, nombrePropio) - puntosPropiosSala(primero, nombrePropio),
   );
 
   vacioSala.hidden = historial.length > 0;
@@ -167,7 +167,7 @@ function mostrarHistorialSala() {
 /** Muestra los mejores marcadores guardados en localStorage. */
 function mostrarHistorialLocal() {
   const historial = [...obtenerHistorial()].sort(
-    (a, b) => b.propios - a.propios || b.fecha.localeCompare(a.fecha),
+    (primero, segundo) => segundo.propios - primero.propios || segundo.fecha.localeCompare(primero.fecha),
   );
 
   vacioLocal.hidden = historial.length > 0;

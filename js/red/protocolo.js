@@ -99,7 +99,7 @@ const CARACTERES_CODIGO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export function generarCodigoSala() {
   let codigo = "";
 
-  for (let i = 0; i < LARGO_CODIGO; i += 1) {
+  for (let posicion = 0; posicion < LARGO_CODIGO; posicion += 1) {
     const indice = Math.floor(Math.random() * CARACTERES_CODIGO.length);
     codigo += CARACTERES_CODIGO[indice];
   }

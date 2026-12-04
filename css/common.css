@@ -329,3 +329,11 @@ button:disabled {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* En el encabezado el botón baja a 2.5rem para dejar aire hasta los bordes
+   de la franja; con menos relleno el icono sigue midiendo 32px. */
+body > header .boton-icono {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.125rem;
+}

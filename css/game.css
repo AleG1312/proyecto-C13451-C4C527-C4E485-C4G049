@@ -18,9 +18,9 @@ body > main {
    es el botón circular (borde, fondo y sombra propios) y el enlace solo
    aporta la transición de interacción. */
 .volver img {
-  width: 3rem;
-  height: 3rem;
-  padding: 0.35rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.125rem;
   border: 2px solid var(--color-secundario);
   border-radius: 50%;
   object-fit: contain;
@@ -319,8 +319,8 @@ body > footer p {
 
 /* En computadora la partida ocupa exactamente la ventana: el área del juego
    toma el alto que dejan el título y las tarjetas, y el canvas (16:9) se
-   ajusta a ese alto con unidades de contenedor (cqh), así nunca hay que
-   desplazarse para ver el mapa completo. */
+   ajusta a ese alto (--alto-area, que mide js/interfaz/anchoJugadores.js),
+   así nunca hay que desplazarse para ver el mapa completo. */
 @media (width > 48rem) {
   body > main {
     gap: var(--espacio-xs);
@@ -333,7 +333,6 @@ body > footer p {
     justify-content: center;
     width: 100%;
     min-height: 0;
-    container-type: size;
   }
 
   /* Ancho = (alto libre menos leyenda, relleno inferior y bordes) por 16/9,
@@ -343,7 +342,7 @@ body > footer p {
     width: min(
       100%,
       60rem,
-      calc((100cqh - 2.9rem) * 16 / 9 + 2.15rem)
+      calc((var(--alto-area, 100vh) - 2.9rem) * 16 / 9 + 2.15rem)
     );
     height: fit-content;
     margin-block: auto;
@@ -388,11 +387,6 @@ body > footer p {
 /* En pantallas muy estrechas (móvil, p. ej. Safari en iPhone), los accesos
    superiores y la imagen del jugador se reducen para no tapar el contenido. */
 @media (width <= 24rem) {
-  .volver img {
-    width: 2.5rem;
-    height: 2.5rem;
-  }
-
   .jugador__figura img {
     width: 3rem;
     height: 3rem;

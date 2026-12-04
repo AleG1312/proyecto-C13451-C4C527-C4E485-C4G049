@@ -1,23 +1,36 @@
 /**
- * Mantiene las tarjetas de los jugadores con el mismo ancho que la caja del
- * mapa. El ancho del mapa sale del alto libre de la ventana (game.css), así
- * que CSS solo no puede pasárselo a la sección de jugadores, que es su
- * hermana: se copia aquí en la variable --ancho-mapa cada vez que cambia.
+ * Ajusta las medidas de la partida que CSS solo no puede calcular:
+ * - --alto-area: el alto libre del área del juego, del que game.css saca el
+ *   ancho del mapa (16:9) para que quepa completo en la ventana.
+ * - --ancho-mapa: el ancho de la caja del mapa, que se copia a la sección de
+ *   jugadores (su hermana) para que las tarjetas midan lo mismo.
+ * Ambas se actualizan cada vez que cambia el tamaño del elemento observado.
  */
 export function igualarAnchoJugadores() {
+  const area = document.querySelector(".area-juego");
   const mapa = document.querySelector(".canvas-contenedor");
   const jugadores = document.querySelector(".jugadores");
 
-  if (!(mapa instanceof HTMLElement) || !(jugadores instanceof HTMLElement)) {
+  if (!(area instanceof HTMLElement) ||
+      !(mapa instanceof HTMLElement) ||
+      !(jugadores instanceof HTMLElement)) {
     return;
   }
 
-  const observador = new ResizeObserver(() => {
+  const observadorArea = new ResizeObserver(() => {
+    area.style.setProperty(
+      "--alto-area",
+      `${area.getBoundingClientRect().height}px`,
+    );
+  });
+
+  const observadorMapa = new ResizeObserver(() => {
     jugadores.style.setProperty(
       "--ancho-mapa",
       `${mapa.getBoundingClientRect().width}px`,
     );
   });
 
-  observador.observe(mapa);
+  observadorArea.observe(area);
+  observadorMapa.observe(mapa);
 }
