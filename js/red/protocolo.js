@@ -81,6 +81,9 @@ export const PANTALLA_POR_FASE = Object.freeze({
 });
 
 export const LIMITE_JUGADORES = 2;
+// Espera entre el fin de una ronda y el inicio de la siguiente; la pantalla
+// de fin de ronda la usa para su cuenta regresiva.
+export const ESPERA_ENTRE_RONDAS_MS = 5000;
 export const LARGO_CODIGO = 4;
 export const LARGO_MAXIMO_NOMBRE = 16;
 export const RONDAS_VALIDAS = Object.freeze([1, 3, 5, 7]);

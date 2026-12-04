@@ -6,6 +6,7 @@ import { prepararSiguienteRonda } from "../js/juego/rondas.js";
 import { CONTROLES } from "../js/entrada/controles.js";
 import {
   ACCIONES,
+  ESPERA_ENTRE_RONDAS_MS,
   EVENTOS_CLIENTE,
   EVENTOS_SERVIDOR,
   FASES,
@@ -17,7 +18,6 @@ const ACTUALIZACIONES_POR_SEGUNDO = 60;
 const EMISIONES_POR_SEGUNDO = 30;
 const INTERVALO_SIMULACION_MS = 1000 / ACTUALIZACIONES_POR_SEGUNDO;
 const INTERVALO_EMISION_MS = 1000 / EMISIONES_POR_SEGUNDO;
-const ESPERA_ENTRE_RONDAS_MS = 5000;
 const DELTA_MAXIMO_MS = 50;
 
 /**
