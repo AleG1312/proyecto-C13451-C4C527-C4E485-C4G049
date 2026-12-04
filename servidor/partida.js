@@ -1,6 +1,17 @@
 // Controlador de las partidas autoritativas del servidor.
 
 import { crearEstadoPartida } from "../js/estado/estadoPartida.js";
+import { avanzarPartida } from "../js/juego/avanzarPartida.js";
+import { prepararSiguienteRonda } from "../js/juego/rondas.js";
+import { CONTROLES } from "../js/entrada/controles.js";
+import {
+  ACCIONES,
+  EVENTOS_CLIENTE,
+  EVENTOS_SERVIDOR,
+  FASES,
+  crearError,
+  esAccionValida,
+} from "../js/red/protocolo.js";
 
 const ACTUALIZACIONES_POR_SEGUNDO = 60;
 const EMISIONES_POR_SEGUNDO = 30;
@@ -13,13 +24,14 @@ const DELTA_MAXIMO_MS = 50;
  * Crea los datos internos que el servidor administra para una partida.
  * Estos recursos no forman parte del estado que se enviara a los clientes.
  * @param {import("../js/estado/tipos.js").EstadoPartida} estado
+ * @param {() => number} ahora
  */
-function crearPartida(estado) {
+function crearPartida(estado, ahora) {
   return {
     estado,
     intervalo: null,
     esperaSiguienteRonda: null,
-    ultimoInstanteMs: performance.now(),
+    ultimoInstanteMs: ahora(),
     acumuladoEmisionMs: 0,
     resultadoRegistrado: false,
   };
@@ -37,31 +49,82 @@ function crearPartida(estado) {
  * @param {Object} [opciones]
  */
 export function crearGestorPartidas(io, serviciosSalas, opciones = {}) {
+  const reloj = {
+    setInterval: opciones.setInterval ?? globalThis.setInterval,
+    clearInterval: opciones.clearInterval ?? globalThis.clearInterval,
+    clearTimeout: opciones.clearTimeout ?? globalThis.clearTimeout,
+    ahora: opciones.ahora ?? (() => performance.now()),
+  };
+
   // Estas dependencias se usaran al implementar el ciclo y las acciones.
-  void io;
   void serviciosSalas;
-  void opciones;
-  void INTERVALO_SIMULACION_MS;
   void INTERVALO_EMISION_MS;
   void ESPERA_ENTRE_RONDAS_MS;
   void DELTA_MAXIMO_MS;
+  void avanzarPartida;
+  void prepararSiguienteRonda;
+  void CONTROLES;
+  void ACCIONES;
+  void EVENTOS_CLIENTE;
+  void FASES;
+  void crearError;
+  void esAccionValida;
+
+  /**
+   * Crea la primera representacion transmisible mientras se implementa la
+   * instantanea definitiva del controlador.
+   * @param {import("../js/estado/tipos.js").EstadoPartida} estado
+   */
+  function crearInstantaneaInicial(estado) {
+    const { mapa: _mapa, entradas: _entradas, ...instantanea } = estado;
+    void _mapa;
+    void _entradas;
+    return structuredClone(instantanea);
+  }
 
   /** @param {Object} sala */
   function alIniciar(sala) {
+    alDetener(sala);
+
+    const nombreDe = (rol) =>
+      sala.jugadores.find((jugador) => jugador.rol === rol)?.nombre;
     const estado = crearEstadoPartida({
       totalRondas: sala.configuracion.totalRondas,
       duracionSegundos: sala.configuracion.duracionSegundos,
-      nombres: Object.fromEntries(
-        sala.jugadores.map((jugador) => [jugador.rol, jugador.nombre]),
-      ),
+      nombres: {
+        corredor: nombreDe("corredor"),
+        atrapador: nombreDe("atrapador"),
+      },
     });
+    estado.fase = "jugando";
 
-    sala.partida = crearPartida(estado);
+    const partida = crearPartida(estado, reloj.ahora);
+    sala.partida = partida;
+
+    io.to(sala.codigo).emit(
+      EVENTOS_SERVIDOR.estado,
+      crearInstantaneaInicial(estado),
+    );
+
+    partida.intervalo = reloj.setInterval(() => {
+      // El ciclo de simulacion se implementa en el siguiente paso.
+    }, INTERVALO_SIMULACION_MS);
   }
 
   /** @param {Object} sala */
   function alDetener(sala) {
-    void sala;
+    const partida = sala.partida;
+
+    if (partida?.intervalo !== null && partida?.intervalo !== undefined) {
+      reloj.clearInterval(partida.intervalo);
+      partida.intervalo = null;
+    }
+
+    if (partida?.esperaSiguienteRonda !== null &&
+        partida?.esperaSiguienteRonda !== undefined) {
+      reloj.clearTimeout(partida.esperaSiguienteRonda);
+      partida.esperaSiguienteRonda = null;
+    }
   }
 
   /** @param {import("socket.io").Socket} socket */
