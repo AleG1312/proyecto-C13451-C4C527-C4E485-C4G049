@@ -38,6 +38,31 @@ function crearPartida(estado, ahora) {
 }
 
 /**
+ * Construye una copia serializable con solo el estado que cambia durante la
+ * partida. El mapa estatico y las entradas permanecen en el servidor.
+ * @param {import("../js/estado/tipos.js").EstadoPartida} estado
+ */
+export function crearInstantanea(estado) {
+  return structuredClone({
+    fase: estado.fase,
+    jugadores: estado.jugadores,
+    tiempo: estado.tiempo,
+    ronda: estado.ronda,
+    puntajes: estado.puntajes,
+    ganadorPartida: estado.ganadorPartida,
+    ultimoDisparo: estado.ultimoDisparo,
+    finalizacionManual: estado.finalizacionManual,
+    realimentacion: estado.realimentacion,
+    puertas: estado.mapa.puertas.map((puerta) => ({
+      id: puerta.id,
+      abierta: puerta.abierta,
+      cierraEnMs: puerta.cierraEnMs,
+      abreEnMs: puerta.abreEnMs,
+    })),
+  });
+}
+
+/**
  * Crea el controlador de partidas del servidor.
  * @param {import("socket.io").Server} io
  * @param {Object} serviciosSalas
@@ -70,23 +95,11 @@ export function crearGestorPartidas(io, serviciosSalas, opciones = {}) {
   void crearError;
   void esAccionValida;
 
-  /**
-   * Crea la primera representacion transmisible mientras se implementa la
-   * instantanea definitiva del controlador.
-   * @param {import("../js/estado/tipos.js").EstadoPartida} estado
-   */
-  function crearInstantaneaInicial(estado) {
-    const { mapa: _mapa, entradas: _entradas, ...instantanea } = estado;
-    void _mapa;
-    void _entradas;
-    return structuredClone(instantanea);
-  }
-
   /** @param {Object} sala */
   function emitirEstado(sala) {
     io.to(sala.codigo).emit(
       EVENTOS_SERVIDOR.estado,
-      crearInstantaneaInicial(sala.partida.estado),
+      crearInstantanea(sala.partida.estado),
     );
   }
 
