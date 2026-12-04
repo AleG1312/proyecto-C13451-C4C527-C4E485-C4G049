@@ -9,11 +9,20 @@ export default [
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: "module",
-      globals: globals.browser,
+      globals: {
+        ...globals.browser,
+        // Lo define /socket.io/socket.io.js, que sirve el servidor.
+        io: "readonly",
+      },
     },
   },
   {
-    files: ["tests/**/*.mjs", "scripts/**/*.mjs", "eslint.config.mjs"],
+    files: [
+      "servidor/**/*.js",
+      "tests/**/*.mjs",
+      "scripts/**/*.mjs",
+      "eslint.config.mjs",
+    ],
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: "module",

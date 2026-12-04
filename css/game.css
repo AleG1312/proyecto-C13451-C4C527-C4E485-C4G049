@@ -12,17 +12,7 @@ body > main {
   flex-direction: column;
 }
 
-/* Título principal grande con sombra roja, como el de la pantalla de inicio. */
-body > main > h1 {
-  margin-block: 0;
-  color: var(--color-texto);
-  font-size: clamp(2.25rem, 6vw, 4rem);
-  line-height: 1;
-  text-align: center;
-  text-shadow:
-    0.2rem 0.2rem 0 var(--color-primario),
-    0 0.5rem 1rem rgb(0 0 0 / 55%);
-}
+/* El título principal toma tamaño y sombra del h1 común (css/common.css). */
 
 /* Los accesos superiores (salir y configuración) replican los de
    fin_de_ronda.html: la imagen interior es el botón circular (borde,
@@ -327,10 +317,6 @@ body > footer p {
   .configuracion img {
     width: 2.5rem;
     height: 2.5rem;
-  }
-
-  body > main > h1 {
-    font-size: 2rem;
   }
 
   .jugador__figura img {

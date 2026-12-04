@@ -89,6 +89,8 @@
                 </fieldset>
 
                 <button class="boton-principal formulario-sala__crear" type="submit">Crear sala</button>
+
+                <p class="formulario-sala__error" role="alert" hidden="hidden"></p>
             </form>
         </main>
 
@@ -98,7 +100,8 @@
                 <abbr title="Universidad de Costa Rica">UCR</abbr>.</small></p>
         </footer>
 
-        <!-- Guarda las rondas y la duración elegidas al crear la sala. -->
+        <!-- Socket.IO lo sirve el propio servidor; luego, la creación de la sala. -->
+        <script src="/socket.io/socket.io.js"></script>
         <script type="module" src="js/configuracionSala.js"></script>
     </body>
 </html>

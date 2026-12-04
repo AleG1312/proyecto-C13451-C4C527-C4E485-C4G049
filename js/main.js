@@ -12,39 +12,23 @@ import { crearRenderizadorPartida } from "./interfaz/renderizarPartida.js";
 import { configurarMenuPausa } from "./interfaz/menuPausa.js";
 import { iniciarCicloJuego } from "./juego/cicloJuego.js";
 import { actualizarIndicadoresHabilidades } from "./interfaz/indicadorHabilidades.js";
-import { actualizarMovimiento } from "./juego/movimiento.js";
-import { actualizarPuertas } from "./juego/puertas.js";
-import { actualizarDash } from "./juego/dash.js";
-import { actualizarDisparo } from "./juego/disparo.js";
+import { avanzarPartida } from "./juego/avanzarPartida.js";
 import { limpiarRealimentacion } from "./estado/realimentacion.js";
 import { atenderEventosNuevos } from "./interfaz/efectos.js";
 import { prepararSonidos } from "./interfaz/sonidos.js";
-import {
-  evaluarFinDeRonda,
-  prepararSiguienteRonda,
-} from "./juego/rondas.js";
+import { prepararSiguienteRonda } from "./juego/rondas.js";
 
 /**
- * Actualiza los datos generales que avanzan con el tiempo.
- * Las mecánicas se conectarán aquí mediante sus propios módulos.
+ * Avanza la lógica de la partida y refleja el resultado en la interfaz.
  * @param {number} deltaMs
  */
 function actualizarPartida(deltaMs) {
-  // El reloj de la ronda se detiene en pausa y reinicia en cada ronda.
-  const ahoraMs = estadoPartida.tiempo.transcurridoMs;
-  actualizarPuertas(estadoPartida, ahoraMs);
-  actualizarDash(estadoPartida, ahoraMs, deltaMs);
-  actualizarDisparo(estadoPartida, ahoraMs);
-  actualizarMovimiento(estadoPartida, deltaMs);
-  actualizarIndicadoresHabilidades(estadoPartida, ahoraMs);
-  estadoPartida.tiempo.transcurridoMs += deltaMs;
-  estadoPartida.tiempo.restanteMs = Math.max(
-    0,
-    estadoPartida.tiempo.restanteMs - deltaMs,
+  const resultado = avanzarPartida(estadoPartida, deltaMs);
+  actualizarIndicadoresHabilidades(
+    estadoPartida,
+    estadoPartida.tiempo.transcurridoMs,
   );
   actualizarTemporizador(estadoPartida);
-
-  const resultado = evaluarFinDeRonda(estadoPartida);
 
   if (resultado !== null) {
     guardarEstadoPartida(estadoPartida);

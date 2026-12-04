@@ -16,11 +16,7 @@
   place-content: center;
 }
 
-.fin-partida__titulo {
-  margin: 0;
-  text-align: center;
-  text-shadow: 0.15rem 0.15rem 0 var(--color-primario);
-}
+/* .fin-partida__titulo toma tamaño y sombra del h1 común (css/common.css). */
 
 /* Podio: el ganador va primero y los escalones se alinean abajo. */
 .podio {

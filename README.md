@@ -82,6 +82,17 @@ Sitemap y flujo de navegación básico.
 El wireflow se desarrolló como un prototipo de baja fidelidad que contectaba los wireframes digitales previamente creados. El mismo se puede visualizar en el siguiente enlace: [wireflow](https://www.figma.com/proto/HbBErAGWRE54kvbchXPBum/Wireframes-y-Wireflow?node-id=3-3&p=f&t=Z2KZ14S1FUJYVxws-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=3%3A3)
 
 
+## Ejecutar el juego
+
+El servidor (Express y Socket.IO) sirve las páginas y mantiene el estado de cada sala. Las páginas ya no se abren con Live Server ni como archivo local.
+
+```bash
+npm install
+npm start
+```
+
+Luego se abre `http://localhost:3000`. Los demás equipos de la misma red entran con la IP de la máquina que corre el servidor, por ejemplo `http://192.168.1.20:3000`.
+
 ## Lint de estilos
 
 Se usa [Stylelint](https://stylelint.io/) con `stylelint-config-standard` y una regla que exige nombres de clase en formato BEM (`bloque__elemento--modificador`).

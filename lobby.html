@@ -22,11 +22,15 @@
             height="32" />
       </a>
 
-      <p class="lobby-encabezado__codigo"><strong>ID: XXXX</strong></p>
+      <!-- El código lo asigna el servidor; se comparte para que el otro
+           jugador entre desde el inicio. -->
+      <p class="lobby-encabezado__codigo">Código: <strong>----</strong></p>
 
+      <!-- Solo el anfitrión puede cambiar la configuración: sale de esta
+           sala y crea otra. -->
       <a class="boton-icono lobby-encabezado__configuracion" href="configuracion_sala.html">
         <img src="assets/icono-configuracion.svg"
-            alt="Configuración de la sala"
+            alt="Cambiar la configuración (crea una sala nueva)"
             width="32"
             height="32" />
       </a>
@@ -35,17 +39,16 @@
   <main class="lobby">
     <h1 class="lobby__titulo">Sala de espera</h1>
 
-    <section class="sala">
-      <h2 class="sala__titulo">Jugadores</h2>
-
+    <section class="sala" aria-label="Jugadores">
       <article class="jugador jugador--corredor">
-        <h3 class="jugador__nombre">#1: XXXX</h3>
+        <h3 class="jugador__nombre">#1: Esperando jugador…</h3>
         <img src="assets/players/juan_santamaria_der_0.png"
             alt="Corredor"
             class="jugador__avatar"
             width="48"
             height="48" />
         <p class="jugador__rol">Corredor: Juan Santamaría</p>
+        <p class="jugador__estado">Libre</p>
       </article>
 
       <img src="assets/placeholder-imagen.svg"
@@ -55,29 +58,46 @@
           height="96" />
 
       <article class="jugador jugador--atrapador">
-        <h3 class="jugador__nombre">#2: XXXX</h3>
+        <h3 class="jugador__nombre">#2: Esperando jugador…</h3>
         <img src="assets/players/filibustero_der_0.png"
             alt="Atrapador"
             class="jugador__avatar"
             width="48"
             height="48" />
         <p class="jugador__rol">Atrapador: William Walker</p>
+        <p class="jugador__estado">Libre</p>
       </article>
     </section>
 
-    <section class="cuenta-regresiva">
-      <h2 class="cuenta-regresiva__titulo">La partida empieza en</h2>
+    <section class="inicio-partida">
+      <h2 class="inicio-partida__titulo">Partida</h2>
 
-      <time class="cuenta-regresiva__tiempo" datetime="PT30S">
-        <img src="assets/clock.svg"
-            alt=""
-            class="cuenta-regresiva__icono"
-            width="32"
-            height="32" />
-        <span>0:30</span>
-      </time>
+      <p class="inicio-partida__configuracion">Conectando con la sala…</p>
 
-      <a class="boton-principal cuenta-regresiva__inicio" href="game.html">Iniciar partida</a>
+      <!-- Avisa cambios de la sala a los lectores de pantalla. -->
+      <p class="inicio-partida__estado" aria-live="polite"></p>
+
+      <button class="boton-principal inicio-partida__boton" type="button"
+          hidden="hidden" disabled="disabled">Iniciar partida</button>
+
+      <p class="inicio-partida__error" role="alert" hidden="hidden"></p>
+    </section>
+
+    <section class="historial-sala" hidden="hidden">
+      <h2 class="historial-sala__titulo">Resultados de la sala</h2>
+
+      <table class="historial-sala__tabla">
+        <thead>
+          <tr>
+            <th scope="col">Partida</th>
+            <th scope="col">Corredor</th>
+            <th scope="col">Atrapador</th>
+            <th scope="col">Marcador</th>
+            <th scope="col">Ganador</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
     </section>
   </main>
 
@@ -87,7 +107,8 @@
         <abbr title="Universidad de Costa Rica">UCR</abbr>.</small></p>
   </footer>
 
-  <!-- Activa la cuenta regresiva y la navegación de la sala. -->
+  <!-- Socket.IO lo sirve el propio servidor; luego, la sala en vivo. -->
+  <script src="/socket.io/socket.io.js"></script>
   <script type="module" src="js/lobby.js"></script>
 </body>
 

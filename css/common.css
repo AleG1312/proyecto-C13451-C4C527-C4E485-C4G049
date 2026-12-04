@@ -96,6 +96,18 @@ body > footer p {
   margin-block: 0;
 }
 
+/* Título principal de cada pantalla: mismo tamaño y sombra roja en toda la
+   aplicación. Las hojas propias solo deciden su ubicación. */
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1;
+  text-align: center;
+  text-shadow:
+    0.15rem 0.15rem 0 var(--color-primario),
+    0 0.4rem 0.8rem rgb(0 0 0 / 50%);
+}
+
 /* Los medios conservan su proporción y no exceden el contenedor disponible. */
 img,
 video,
