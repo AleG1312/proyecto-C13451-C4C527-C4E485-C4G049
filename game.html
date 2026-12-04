@@ -49,6 +49,9 @@
                 <canvas id="juego" width="960" height="540">
                     Tu navegador no soporta el elemento canvas, necesario para mostrar el juego.
                 </canvas>
+
+                <!-- Aviso mientras la sala espera a un jugador desconectado. -->
+                <p class="aviso-espera" id="aviso-espera" role="status" hidden="hidden"></p>
             </fieldset>
         </section>
 
@@ -129,15 +132,14 @@
         </section>
     </main>
 
+    <!-- Menú local: no pausa al otro jugador porque no se avisa al servidor. -->
     <dialog class="modal-pausa" id="modal-pausa" aria-labelledby="modal-pausa-titulo">
-        <h2 class="modal-pausa__titulo" id="modal-pausa-titulo">Pausa</h2>
+        <h2 class="modal-pausa__titulo" id="modal-pausa-titulo">Menú</h2>
         <div class="modal-pausa__opciones">
             <button class="boton-principal modal-pausa__opcion"
                 type="button" data-accion="reanudar">Reanudar partida</button>
             <button class="boton-principal modal-pausa__opcion"
-                type="button" data-accion="menu">Volver al menú principal</button>
-            <button class="boton-principal modal-pausa__opcion"
-                type="button" data-accion="finalizar">Finalizar la partida</button>
+                type="button" data-accion="abandonar">Abandonar partida</button>
         </div>
     </dialog>
 
@@ -146,7 +148,8 @@
             Proyecto del curso <abbr title="Desarrollo de Aplicaciones Web">CI-0137</abbr>,
             <abbr title="Universidad de Costa Rica">UCR</abbr>.</small></p>
     </footer>
-    <!-- Los módulos se cargan de forma diferida desde el punto de entrada. -->
+    <!-- Socket.IO lo sirve el propio servidor; luego, la partida en vivo. -->
+    <script src="/socket.io/socket.io.js"></script>
     <script type="module" src="js/main.js"></script>
 </body>
 

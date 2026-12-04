@@ -127,6 +127,28 @@ body > footer p {
   height: clamp(1rem, 3vw, 1.5rem);
 }
 
+/* Aviso centrado sobre el canvas mientras la sala espera a un jugador
+   desconectado ("Esperando a X"); el servidor es quien pone la pausa. */
+.aviso-espera {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  padding: 0.5rem var(--espacio-md);
+  border: 2px solid var(--color-texto);
+  border-radius: var(--radio-borde);
+  background-color: rgb(7 21 47 / 85%);
+  font-size: clamp(1rem, 3vw, 1.5rem);
+  font-weight: 700;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.aviso-espera[hidden] {
+  display: none;
+}
+
 /* Realimentación de errores: la barra de una habilidad en recarga se
    sacude y suena un "bzz", así que el aviso no depende del color. El
    bloque prefers-reduced-motion de common.css apaga la sacudida. */

@@ -1,18 +1,19 @@
-/** @typedef {import("../estado/tipos.js").EstadoPartida} EstadoPartida */
+// Menú local de la partida: se abre con Escape y solo afecta a esta pestaña.
+// No pausa al otro jugador porque no se envía nada al servidor.
 
 /**
- * Elementos del modal de pausa y la opción que tiene el foco.
- * @typedef {Object} MenuPausa
- * @property {HTMLDialogElement} modal - Ventana de la pausa.
- * @property {HTMLButtonElement[]} opciones - Reanudar, menú y finalizar.
+ * Elementos del modal del menú y la opción que tiene el foco.
+ * @typedef {Object} MenuPartida
+ * @property {HTMLDialogElement} modal - Ventana del menú.
+ * @property {HTMLButtonElement[]} opciones - Reanudar y abandonar.
  * @property {number} opcionActiva - Índice de la opción enfocada.
  */
 
-const CANTIDAD_OPCIONES = 3;
+const CANTIDAD_OPCIONES = 2;
 
 /**
- * Busca el modal y sus tres opciones en el documento.
- * @returns {MenuPausa}
+ * Busca el modal y sus dos opciones en el documento.
+ * @returns {MenuPartida}
  */
 function obtenerMenu() {
   const modal = document.querySelector("#modal-pausa");
@@ -23,7 +24,7 @@ function obtenerMenu() {
   if (!(modal instanceof HTMLDialogElement) ||
       opciones.length !== CANTIDAD_OPCIONES ||
       opciones.some((opcion) => !(opcion instanceof HTMLButtonElement))) {
-    throw new Error("No se encontraron los controles del menú de pausa.");
+    throw new Error("No se encontraron los controles del menú de la partida.");
   }
 
   return {
@@ -34,67 +35,8 @@ function obtenerMenu() {
 }
 
 /**
- * Detiene las entradas activas de ambos jugadores.
- * @param {EstadoPartida} estado
- */
-function limpiarEntradas(estado) {
-  estado.entradas.teclasPresionadas.clear();
-  estado.entradas.saltosSolicitados.corredor = null;
-  estado.entradas.saltosSolicitados.atrapador = null;
-  estado.entradas.disparoSolicitado = false;
-  estado.entradas.dashSolicitado = false;
-}
-
-/**
- * Abre el modal solo durante una ronda activa.
- * @param {EstadoPartida} estado
- * @param {MenuPausa} menu
- */
-function pausar(estado, menu) {
-  if (estado.fase !== "jugando") {
-    return;
-  }
-
-  estado.fase = "pausado";
-  limpiarEntradas(estado);
-  menu.opcionActiva = 0;
-  menu.modal.showModal();
-  menu.opciones[menu.opcionActiva].focus();
-}
-
-/**
- * Cierra el modal y continúa la ronda.
- * @param {EstadoPartida} estado
- * @param {MenuPausa} menu
- */
-function reanudar(estado, menu) {
-  if (estado.fase !== "pausado") {
-    return;
-  }
-
-  estado.fase = "jugando";
-  menu.modal.close();
-}
-
-/**
- * Ejecuta la acción indicada en el atributo data-accion de una opción.
- * @param {string|undefined} accion
- * @param {() => void} reanudarPartida
- * @param {() => void} finalizarPartida
- */
-function ejecutarAccion(accion, reanudarPartida, finalizarPartida) {
-  if (accion === "reanudar") {
-    reanudarPartida();
-  } else if (accion === "menu") {
-    window.location.assign("index.html");
-  } else if (accion === "finalizar") {
-    finalizarPartida();
-  }
-}
-
-/**
  * Mueve el foco a la opción anterior o siguiente, de forma circular.
- * @param {MenuPausa} menu
+ * @param {MenuPartida} menu
  * @param {number} cambio - 1 para bajar, -1 para subir.
  */
 function moverFoco(menu, cambio) {
@@ -106,7 +48,7 @@ function moverFoco(menu, cambio) {
 /**
  * Permite recorrer el menú con las flechas y elegir con Enter.
  * @param {KeyboardEvent} evento
- * @param {MenuPausa} menu
+ * @param {MenuPartida} menu
  */
 function navegarConTeclado(evento, menu) {
   if (evento.code === "ArrowDown" || evento.code === "ArrowUp") {
@@ -119,41 +61,62 @@ function navegarConTeclado(evento, menu) {
 }
 
 /**
- * Configura el modal y devuelve la acción usada por la tecla Escape.
- * @param {EstadoPartida} estado
- * @param {() => void} finalizarPartida
- * @returns {{alternar: () => void}}
+ * Configura el modal local y devuelve la acción usada por la tecla Escape.
+ * @param {() => void} alAbandonar - Abandona la sala y vuelve al inicio.
+ * @returns {{alternar: () => void, estaAbierto: () => boolean}}
  */
-export function configurarMenuPausa(estado, finalizarPartida) {
+export function configurarMenuPausa(alAbandonar) {
   const menu = obtenerMenu();
-  const reanudarPartida = () => reanudar(estado, menu);
+
+  /** Abre el modal si no está abierto. */
+  function abrir() {
+    if (menu.modal.open) {
+      return;
+    }
+
+    menu.opcionActiva = 0;
+    menu.modal.showModal();
+    menu.opciones[menu.opcionActiva].focus();
+  }
+
+  /** Cierra el modal si está abierto. */
+  function cerrar() {
+    if (menu.modal.open) {
+      menu.modal.close();
+    }
+  }
 
   menu.opciones.forEach((opcion) => {
     opcion.addEventListener("click", () => {
-      ejecutarAccion(opcion.dataset.accion, reanudarPartida, finalizarPartida);
+      const accion = opcion.dataset.accion;
+
+      if (accion === "reanudar") {
+        cerrar();
+      } else if (accion === "abandonar") {
+        alAbandonar();
+      }
     });
   });
 
   window.addEventListener("keydown", (evento) => {
-    if (estado.fase === "pausado") {
+    if (menu.modal.open) {
       navegarConTeclado(evento, menu);
     }
   });
 
-  // Impide que el navegador cierre el modal sin reanudar el estado.
+  // El navegador no debe cerrar el modal por su cuenta: Escape lo alterna.
   menu.modal.addEventListener("cancel", (evento) => {
     evento.preventDefault();
-    reanudarPartida();
   });
 
-  /** Cambia entre pausa y juego activo. */
+  /** Cambia entre menú abierto y cerrado. */
   function alternar() {
-    if (estado.fase === "jugando") {
-      pausar(estado, menu);
+    if (menu.modal.open) {
+      cerrar();
     } else {
-      reanudarPartida();
+      abrir();
     }
   }
 
-  return { alternar };
+  return { alternar, estaAbierto: () => menu.modal.open };
 }
