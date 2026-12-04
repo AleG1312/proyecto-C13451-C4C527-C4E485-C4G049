@@ -108,6 +108,54 @@
   min-height: var(--fin-partida-escalon-ganador);
 }
 
+/* Mejores marcadores: dos grupos con su tabla, como el historial del lobby. */
+.marcadores {
+  display: grid;
+  gap: var(--espacio-md);
+}
+
+.marcadores__titulo,
+.marcadores__subtitulo {
+  margin: 0;
+  text-align: center;
+}
+
+.marcadores__grupo {
+  display: grid;
+  gap: var(--espacio-xs);
+  overflow-x: auto;
+  padding: var(--espacio-sm);
+  border: 2px solid var(--color-secundario);
+  border-radius: var(--radio-borde);
+  background-color: rgb(13 31 66 / 92%);
+}
+
+.marcadores__tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.marcadores__tabla th,
+.marcadores__tabla td {
+  padding: 0.4rem var(--espacio-xs);
+  border-bottom: 1px solid var(--color-secundario);
+  white-space: nowrap;
+}
+
+.marcadores__tabla th {
+  background-color: var(--color-secundario);
+}
+
+.marcadores__vacio {
+  margin: 0;
+  font-style: italic;
+  text-align: center;
+}
+
+.marcadores__vacio[hidden] {
+  display: none;
+}
+
 /* Acciones del mismo ancho; pasan a una columna si no caben. */
 .acciones__lista {
   display: grid;

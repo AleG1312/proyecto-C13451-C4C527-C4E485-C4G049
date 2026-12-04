@@ -58,11 +58,56 @@
             </article>
         </section>
 
+        <!-- Mejores marcadores: los de la sala (servidor) y los guardados
+             en localStorage. -->
+        <section class="marcadores" aria-label="Mejores marcadores">
+            <h2 class="marcadores__titulo">Mejores marcadores</h2>
+
+            <div class="marcadores__grupo">
+                <h3 class="marcadores__subtitulo">En esta sala</h3>
+                <table class="marcadores__tabla" id="tabla-sala">
+                    <thead>
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">Corredor</th>
+                            <th scope="col">Atrapador</th>
+                            <th scope="col">Marcador</th>
+                            <th scope="col">Ganador</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <p class="marcadores__vacio" id="vacio-sala" hidden="hidden">
+                    Sin partidas anteriores en esta sala.</p>
+            </div>
+
+            <div class="marcadores__grupo">
+                <h3 class="marcadores__subtitulo">Mis mejores partidas</h3>
+                <table class="marcadores__tabla" id="tabla-local">
+                    <thead>
+                        <tr>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Sala</th>
+                            <th scope="col">Rival</th>
+                            <th scope="col">Rol</th>
+                            <th scope="col">Marcador</th>
+                            <th scope="col">Resultado</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <p class="marcadores__vacio" id="vacio-local" hidden="hidden">
+                    Aún no tienes partidas guardadas.</p>
+            </div>
+        </section>
+
         <!-- nav usado dentro de main por el estilo de menú de videojuego-->
         <nav class="acciones" aria-label="Acciones de fin de partida">
             <ul class="acciones__lista">
-                <li><a class="boton-principal acciones__enlace" href="lobby.html">Jugar de nuevo</a></li>
-                <li><a class="boton-principal acciones__enlace acciones__enlace--secundario" href="index.html">Menú principal</a></li>
+                <li><button class="boton-principal acciones__enlace"
+                    id="boton-volver-sala" type="button">Volver a la sala</button></li>
+                <li><button class="boton-principal acciones__enlace acciones__enlace--secundario"
+                    id="boton-salir" type="button">Salir</button></li>
             </ul>
         </nav>
     </main>
@@ -72,7 +117,8 @@
             Proyecto del curso <abbr title="Desarrollo de Aplicaciones Web">CI-0137</abbr>,
             <abbr title="Universidad de Costa Rica">UCR</abbr>.</small></p>
     </footer>
-    <!-- Reinicia el progreso después de completar la partida. -->
+    <!-- Socket.IO lo sirve el propio servidor; luego, el resultado en vivo. -->
+    <script src="/socket.io/socket.io.js"></script>
     <script type="module" src="js/finDePartida.js"></script>
 </body>
 
