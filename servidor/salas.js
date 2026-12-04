@@ -56,6 +56,7 @@ const MAXIMO_HISTORIAL_SALA = 10;
  * @property {(sala: Sala) => void} [alIniciar] - El anfitrión inició la partida.
  * @property {(sala: Sala) => void} [alDetener] - La partida se cortó porque alguien salió.
  * @property {(sala: Sala, jugador: JugadorSala) => void} [alDesconectar]
+ * @property {(sala: Sala, jugador: JugadorSala, socket: import("socket.io").Socket) => void} [alReconectar]
  */
 
 /**
@@ -70,6 +71,7 @@ export function crearGestorSalas(io, ganchos = {}) {
     alIniciar = () => {},
     alDetener = () => {},
     alDesconectar = () => {},
+    alReconectar = () => {},
   } = ganchos;
 
   /**
@@ -352,6 +354,7 @@ export function crearGestorSalas(io, ganchos = {}) {
 
       if (lugar?.sala === sala) {
         emitirSala(sala);
+        alReconectar(sala, lugar.jugador, socket);
         return;
       }
 
@@ -364,6 +367,7 @@ export function crearGestorSalas(io, ganchos = {}) {
         abandonarSalaActual(socket);
         asociar(socket, sala, ausente);
         emitirSala(sala);
+        alReconectar(sala, ausente, socket);
         return;
       }
 
@@ -405,6 +409,7 @@ export function crearGestorSalas(io, ganchos = {}) {
 
       asociar(socket, sala, jugador);
       emitirSala(sala);
+      alReconectar(sala, jugador, socket);
     });
 
     escuchar(EVENTOS_CLIENTE.iniciar, () => {

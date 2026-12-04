@@ -337,5 +337,29 @@ export function crearGestorPartidas(io, serviciosSalas, opciones = {}) {
     }
   }
 
-  return { alIniciar, alDetener, alDesconectar, atender };
+  /**
+   * Reenvia el estado vigente a quien vuelve durante una transicion o al final.
+   * @param {Object} sala
+   * @param {Object} _jugador
+   * @param {import("socket.io").Socket} socket
+   */
+  function alReconectar(sala, _jugador, socket) {
+    const esFaseFinal = sala.fase === FASES.finRonda ||
+      sala.fase === FASES.finPartida;
+
+    if (esFaseFinal && sala.partida?.estado !== undefined) {
+      socket.emit(
+        EVENTOS_SERVIDOR.estado,
+        crearInstantanea(sala.partida.estado),
+      );
+    }
+  }
+
+  return {
+    alIniciar,
+    alDetener,
+    alDesconectar,
+    alReconectar,
+    atender,
+  };
 }

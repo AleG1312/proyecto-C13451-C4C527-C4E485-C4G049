@@ -13,6 +13,8 @@ function crearEscenario() {
   const intervalos = [];
   const esperas = [];
   const instantaneas = [];
+  const intervalosCancelados = [];
+  const resultados = [];
   const sala = {
     codigo: "ABCD",
     fase: FASES.jugando,
@@ -41,7 +43,7 @@ function crearEscenario() {
     cambiarFase: (destino, fase) => {
       destino.fase = fase;
     },
-    registrarResultado: () => {},
+    registrarResultado: (_sala, estado) => resultados.push(estado),
   };
   const gestor = crearGestorPartidas(
     { to: () => ({ emit: (_evento, datos) => instantaneas.push(datos) }) },
@@ -52,7 +54,7 @@ function crearEscenario() {
         intervalos.push(funcion);
         return intervalos.length;
       },
-      clearInterval: () => {},
+      clearInterval: (intervalo) => intervalosCancelados.push(intervalo),
       setTimeout: (funcion, demora) => {
         esperas.push({ funcion, demora });
         return esperas.length;
@@ -85,6 +87,8 @@ function crearEscenario() {
     gestor,
     crearSocket,
     instantaneas,
+    intervalosCancelados,
+    resultados,
     avanzar: (deltaMs) => {
       ahora += deltaMs;
       intervalos[0]();
@@ -248,4 +252,45 @@ test("una espera cancelada no prepara la ronda siguiente", () => {
 
   assert.equal(partida.estado.ronda.actual, 1);
   assert.equal(partida.estado.fase, FASES.finRonda);
+});
+
+test("el fin de partida registra una vez, detiene y conserva el estado", () => {
+  const escenario = crearEscenario();
+  const { sala, resultados, intervalosCancelados, instantaneas } = escenario;
+  const partida = sala.partida;
+  partida.estado.ronda.total = 1;
+  partida.estado.tiempo.restanteMs = 1;
+
+  escenario.avanzar(16);
+
+  assert.equal(instantaneas.at(-1).fase, FASES.finPartida);
+  assert.equal(resultados.length, 1);
+  assert.equal(resultados[0], partida.estado);
+  assert.equal(partida.resultadoRegistrado, true);
+  assert.equal(partida.intervalo, null);
+  assert.deepEqual(intervalosCancelados, [1]);
+  assert.equal(sala.fase, FASES.finPartida);
+  assert.equal(sala.partida, partida);
+  assert.equal(sala.partida.estado, partida.estado);
+
+  escenario.avanzar(16);
+  assert.equal(resultados.length, 1);
+});
+
+test("al reconectar durante una fase final recibe el estado vigente", () => {
+  const escenario = crearEscenario();
+  const { sala, gestor } = escenario;
+  const partida = sala.partida;
+  partida.estado.ronda.total = 1;
+  partida.estado.tiempo.restanteMs = 1;
+  escenario.avanzar(16);
+  const recibidas = [];
+
+  gestor.alReconectar(sala, sala.jugadores[0], {
+    emit: (evento, datos) => recibidas.push({ evento, datos }),
+  });
+
+  assert.equal(recibidas.length, 1);
+  assert.equal(recibidas[0].datos.fase, FASES.finPartida);
+  assert.equal(Object.hasOwn(recibidas[0].datos, "mapa"), false);
 });
