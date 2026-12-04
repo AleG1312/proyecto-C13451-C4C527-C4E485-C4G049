@@ -175,7 +175,7 @@ body > footer p {
 }
 
 /* Texto disponible para lectores de pantalla pero oculto en pantalla, para
-   conservar el significado ("Rondas ganadas", "Vida", "Recarga...") sin
+   conservar el significado ("Rondas ganadas", "Recarga...") sin
    ocupar espacio en la tarjeta compacta. */
 .visualmente-oculto {
   position: absolute;
@@ -224,8 +224,8 @@ body > footer p {
   min-width: 0;
 }
 
-/* Fila de barra: el ícono (o la etiqueta oculta) a un lado y la barra
-   creciendo hasta ocupar todo el ancho de la tarjeta. */
+/* Fila de barra: el ícono a un lado y la barra creciendo hasta ocupar
+   todo el ancho de la tarjeta. */
 .jugador__barra {
   display: flex;
   align-items: center;
@@ -244,7 +244,6 @@ body > footer p {
   height: auto;
 }
 
-.jugador__barra meter,
 .jugador__barra progress {
   flex: 1;
   width: 100%;
