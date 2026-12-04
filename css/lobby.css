@@ -33,29 +33,6 @@
     justify-content: center;
   }
 
-  /* Cuando aparecen los resultados de la sala, comparten la última fila con
-     el panel de la partida (que pasa a la columna izquierda) para no robarle
-     alto al mapa; si hay muchos resultados, la tabla se desplaza por dentro. */
-  .lobby:has(.historial-sala:not([hidden])) {
-    grid-template-columns:
-      minmax(9rem, 14rem)
-      minmax(20rem, min(48rem, calc((100dvh - 30rem) * 16 / 9)))
-      minmax(9rem, 14rem);
-  }
-
-  .lobby:has(.historial-sala:not([hidden])) .inicio-partida {
-    grid-row: 3;
-    grid-column: 1;
-  }
-
-  .lobby > .historial-sala {
-    grid-row: 3;
-    grid-column: 2 / -1;
-    align-content: start;
-    height: 9.5rem;
-    overflow-y: auto;
-  }
-
   /* En ventanas bajas el círculo de ambos jugadores (anfitrión e invitado)
      se achica igual, para que su tarjeta no empuje el panel de la partida
      sobre el pie de página. */
@@ -165,9 +142,10 @@
   justify-self: start;
 }
 
-/* Configuración, estado de la sala y el botón del anfitrión. */
-.inicio-partida,
-.historial-sala {
+/* Configuración, estado de la sala y el botón del anfitrión. Va solo en la
+   columna del mapa, con su mismo ancho. */
+.inicio-partida {
+  grid-column: 2;
   display: grid;
   gap: var(--espacio-xs);
   justify-items: center;
@@ -177,11 +155,6 @@
   background-color: rgb(13 31 66 / 92%);
   text-align: center;
   animation: lobby-aparecer 400ms ease-out 150ms both;
-}
-
-/* El panel de la partida va solo en la columna del mapa, con su mismo ancho. */
-.inicio-partida {
-  grid-column: 2;
 }
 
 .inicio-partida__titulo,
@@ -201,8 +174,26 @@
   font-weight: 700;
 }
 
-.inicio-partida__boton {
+/* "Resultados" a la izquierda de "Iniciar partida", en una sola fila. */
+.inicio-partida__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-sm);
+  justify-content: center;
   margin-top: var(--espacio-xs);
+}
+
+/* Sin ningún botón visible (invitado en una sala nueva), la fila no ocupa
+   espacio. */
+.inicio-partida__acciones:not(:has(> :not([hidden]))) {
+  display: none;
+}
+
+/* Secundario frente a "Iniciar partida": solo borde, sin relleno rojo. */
+.inicio-partida__resultados {
+  border-color: var(--color-secundario);
+  background-color: transparent;
+  font-weight: 700;
 }
 
 .inicio-partida__error {
@@ -210,10 +201,19 @@
   font-weight: 700;
 }
 
-/* La tabla se desplaza sola en pantallas angostas sin mover la página. */
-.historial-sala {
-  overflow-x: auto;
-  animation-delay: 300ms;
+/* La caja del diálogo (superficie, borde, fondo atenuado) viene de
+   common.css; aquí solo se ordena su contenido. Si la tabla es más ancha
+   que la pantalla, el diálogo se desplaza por dentro. */
+.historial-sala[open] {
+  display: grid;
+  gap: var(--espacio-sm);
+  text-align: center;
+}
+
+.historial-sala__acciones {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0;
 }
 
 .historial-sala__tabla th,
@@ -228,13 +228,12 @@
 }
 
 /* Sus reglas de display le ganarían al atributo hidden; esto lo respeta. */
-.historial-sala[hidden],
-.inicio-partida__boton[hidden] {
+.inicio-partida__boton[hidden],
+.inicio-partida__resultados[hidden] {
   display: none;
 }
 
-/* Al cargar, los paneles entran uno tras otro, como en reglas y créditos.
-   El historial anima al quitarle "hidden", cuando llega el primer resultado. */
+/* Al cargar, los paneles entran uno tras otro, como en reglas y créditos. */
 @keyframes lobby-aparecer {
   from {
     opacity: 0;

@@ -16,7 +16,8 @@ const textoConfiguracion = document.querySelector(".inicio-partida__configuracio
 const textoEstado = document.querySelector(".inicio-partida__estado");
 const botonInicio = document.querySelector(".inicio-partida__boton");
 const textoError = document.querySelector(".inicio-partida__error");
-const seccionHistorial = document.querySelector(".historial-sala");
+const botonResultados = document.querySelector(".inicio-partida__resultados");
+const dialogoHistorial = document.querySelector(".historial-sala");
 const cuerpoHistorial = document.querySelector(".historial-sala__tabla tbody");
 const tarjetas = {
   corredor: document.querySelector(".jugador--corredor"),
@@ -29,7 +30,8 @@ if (!(codigoSala instanceof HTMLElement) ||
     !(textoEstado instanceof HTMLParagraphElement) ||
     !(botonInicio instanceof HTMLButtonElement) ||
     !(textoError instanceof HTMLParagraphElement) ||
-    !(seccionHistorial instanceof HTMLElement) ||
+    !(botonResultados instanceof HTMLButtonElement) ||
+    !(dialogoHistorial instanceof HTMLDialogElement) ||
     !(cuerpoHistorial instanceof HTMLTableSectionElement) ||
     !(tarjetas.corredor instanceof HTMLElement) ||
     !(tarjetas.atrapador instanceof HTMLElement)) {
@@ -71,11 +73,15 @@ function mostrarJugador(rol, jugador) {
 }
 
 /**
- * Llena la tabla con las partidas que ya se jugaron en la sala.
+ * Llena la tabla con las partidas que ya se jugaron en la sala. La tabla
+ * vive en un diálogo; en la sala solo aparece el botón que lo abre.
  * @param {any[]} historial - El más reciente primero.
  */
 function mostrarHistorial(historial) {
-  seccionHistorial.hidden = historial.length === 0;
+  botonResultados.hidden = historial.length === 0;
+  if (historial.length === 0 && dialogoHistorial.open) {
+    dialogoHistorial.close();
+  }
   cuerpoHistorial.replaceChildren(...historial.map((resultado, indice) => {
     const fila = document.createElement("tr");
     const { nombres, puntajes, ganador } = resultado;
@@ -179,4 +185,5 @@ botonInicio.addEventListener("click", () => {
   botonInicio.disabled = true;
   enviar(EVENTOS_CLIENTE.iniciar);
 });
+botonResultados.addEventListener("click", () => dialogoHistorial.showModal());
 botonVolver.addEventListener("click", salirHacia);

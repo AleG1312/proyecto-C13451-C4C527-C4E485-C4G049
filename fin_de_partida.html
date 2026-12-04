@@ -23,7 +23,7 @@
         <h1 class="fin-partida__titulo">Fin de partida</h1>
 
         <section class="podio">
-            <p class="podio__ganador"><strong>Ganador de la partida:</strong> <span id="ganador-partida">Pendiente</span></p>
+            <h2 class="podio__ganador">Ganador de la partida: <span id="ganador-partida">Pendiente</span></h2>
 
             <!-- 1.er lugar: escalón más alto -->
             <article class="puesto puesto--primero">
@@ -56,9 +56,19 @@
             </article>
         </section>
 
+        <!-- nav usado dentro de main por el estilo de menú de videojuego-->
+        <nav class="acciones" aria-label="Acciones de fin de partida">
+            <ul class="acciones__lista">
+                <li><button class="boton-principal acciones__enlace"
+                    id="boton-volver-sala" type="button">Volver a la sala</button></li>
+                <li><button class="boton-principal acciones__enlace acciones__enlace--secundario"
+                    id="boton-salir" type="button">Salir</button></li>
+            </ul>
+        </nav>
+
         <!-- Mejores marcadores: los de la sala (servidor) y los guardados
              en localStorage. -->
-        <section class="marcadores" aria-label="Mejores marcadores">
+        <section class="marcadores" id="marcadores" aria-label="Mejores marcadores">
             <h2 class="marcadores__titulo">Mejores marcadores</h2>
 
             <div class="marcadores__grupo">
@@ -98,16 +108,6 @@
                     Aún no tienes partidas guardadas.</p>
             </div>
         </section>
-
-        <!-- nav usado dentro de main por el estilo de menú de videojuego-->
-        <nav class="acciones" aria-label="Acciones de fin de partida">
-            <ul class="acciones__lista">
-                <li><button class="boton-principal acciones__enlace"
-                    id="boton-volver-sala" type="button">Volver a la sala</button></li>
-                <li><button class="boton-principal acciones__enlace acciones__enlace--secundario"
-                    id="boton-salir" type="button">Salir</button></li>
-            </ul>
-        </nav>
     </main>
 
     <footer>

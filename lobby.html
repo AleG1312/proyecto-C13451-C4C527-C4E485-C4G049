@@ -68,14 +68,22 @@
       <!-- Avisa cambios de la sala a los lectores de pantalla. -->
       <p class="inicio-partida__estado" aria-live="polite"></p>
 
-      <button class="boton-principal inicio-partida__boton" type="button"
-          hidden="hidden" disabled="disabled">Iniciar partida</button>
+      <!-- En la misma fila que "Iniciar partida" para no agregarle alto al
+           panel. "Resultados" aparece cuando la sala ya tiene partidas. -->
+      <div class="inicio-partida__acciones">
+        <button class="inicio-partida__resultados" type="button"
+            aria-haspopup="dialog" hidden="hidden">Resultados</button>
+
+        <button class="boton-principal inicio-partida__boton" type="button"
+            hidden="hidden" disabled="disabled">Iniciar partida</button>
+      </div>
 
       <p class="inicio-partida__error" role="alert" hidden="hidden"></p>
     </section>
 
-    <section class="historial-sala" hidden="hidden">
-      <h2 class="historial-sala__titulo">Resultados de la sala</h2>
+    <!-- El historial va en un diálogo para no cambiar el acomodo de la sala. -->
+    <dialog class="historial-sala" aria-labelledby="historial-sala-titulo">
+      <h2 class="historial-sala__titulo" id="historial-sala-titulo">Resultados de la sala</h2>
 
       <table class="historial-sala__tabla">
         <thead>
@@ -89,7 +97,11 @@
         </thead>
         <tbody></tbody>
       </table>
-    </section>
+
+      <form class="historial-sala__acciones" method="dialog">
+        <button type="submit">Cerrar</button>
+      </form>
+    </dialog>
   </main>
 
   <footer>

@@ -26,66 +26,51 @@
     <section id="reglas">
       <h2>Reglas</h2>
 
-      <p>National Campaign es para dos jugadores en tiempo real. Uno es
-        el <strong>corredor</strong> y el otro el <strong>atrapador</strong>. La
-        partida se divide en rondas con un tiempo límite: el atrapador gana la
-        ronda si atrapa al corredor antes de que se acabe el tiempo, y el
-        corredor gana si logra escapar hasta el final. Gana la partida quien
-        consiga más rondas.</p>
-
       <ul class="reglas">
         <li class="reglas__item">
+          <h3>Objetivo</h3>
+          <p>Dos jugadores en tiempo real: el <strong>corredor</strong> escapa y
+            el <strong>atrapador</strong> lo persigue. Cada ronda tiene un tiempo
+            límite: el atrapador gana si atrapa al corredor y el corredor gana si
+            aguanta hasta el final. Gana la partida quien consiga más rondas.</p>
+        </li>
+
+        <li class="reglas__item">
           <h3>Dash del corredor</h3>
-          <p>El corredor puede hacer un <em>dash</em> (desplazamiento rápido) en
-            cualquier dirección sobre el plano del mapa. Después de usarlo debe
-            esperar unos segundos antes del siguiente. No hay límite de
-            <em>dashes</em> por partida.
-          </p>
+          <p>Un desplazamiento rápido en cualquier dirección. Hay que esperar unos
+            segundos entre uno y otro, pero no tiene límite de usos.</p>
         </li>
 
         <li class="reglas__item">
           <h3>Disparo del atrapador</h3>
-          <p>El atrapador puede disparar un arma. La bala recorre una línea recta de
-            forma instantánea y se detiene al chocar con una pared o una puerta
-            cerrada; atraviesa las puertas abiertas y las plataformas, así que solo
-            acierta si el corredor está en la trayectoria en el momento del disparo.
-            En caso de acertar, el corredor es afectado con
-            una disminución de su velocidad. El arma tiene un tiempo de recarga
-            entre disparos y no hay límite de disparos por partida.</p>
+          <p>La bala viaja en línea recta al instante y, si acierta, frena al
+            corredor. Se detiene en paredes y puertas cerradas, y atraviesa puertas
+            abiertas y plataformas. Tiene tiempo de recarga, pero no límite de
+            disparos.</p>
         </li>
 
         <li class="reglas__item">
           <h3>Paredes</h3>
-          <p>Las paredes definen los límites del mapa y ningún jugador las puede
-            atravesar.</p>
+          <p>Marcan los límites del mapa; nadie las atraviesa.</p>
         </li>
 
         <li class="reglas__item">
           <h3>Plataformas</h3>
-          <p>El mapa habilita plataformas en posiciones específicas. Ambos
-            jugadores pueden saltar a ellas y descender de ellas. El
-            <em>dash</em> y el disparo atraviesan las plataformas sin que eso
-            cambie su funcionamiento.
-          </p>
+          <p>Ambos jugadores pueden saltar a ellas y bajar. El <em>dash</em> y las
+            balas las atraviesan.</p>
         </li>
 
         <li class="reglas__item">
           <h3>Puertas</h3>
-          <p>El mapa tiene puertas en distintas posiciones. Las puertas empiezan
-            cerradas y se abren cuando un jugador está cerca; al alejarse el último
-            jugador, la puerta se vuelve a cerrar sola. Si una puerta está
-            abierta, ambos jugadores y las balas la atraviesan; si está cerrada,
-            ninguno de los dos puede pasar, ni siquiera con el <em>dash</em>, y la
-            bala se detiene en ella.</p>
+          <p>Empiezan cerradas, se abren cuando un jugador se acerca y se cierran
+            solas cuando el último se aleja. Abiertas, las atraviesan jugadores y
+            balas; cerradas, no pasa nada, ni siquiera con el <em>dash</em>.</p>
         </li>
       </ul>
     </section>
 
     <section id="controles">
       <h2>Controles</h2>
-
-      <p>Los dos jugadores comparten el mismo teclado: el corredor usa el lado
-        izquierdo y el atrapador las flechas y el ratón.</p>
 
       <h3 class="controles__titulo">Corredor</h3>
       <ul class="controles">
@@ -104,8 +89,7 @@
         <li>
           <strong><kbd>Shift</kbd> izquierdo + <kbd>A</kbd>, <kbd>D</kbd>,
             <kbd>W</kbd> o <kbd>S</kbd></strong>
-          Hacer un <em>dash</em> en esa dirección. Primero se mantiene la
-          dirección y luego se presiona <kbd>Shift</kbd>.
+          <em>Dash</em>: mantén la dirección y presiona <kbd>Shift</kbd>.
         </li>
       </ul>
 
@@ -125,7 +109,7 @@
         </li>
         <li>
           <strong>Clic izquierdo</strong>
-          Disparar hacia donde apunta el ratón dentro del área de juego.
+          Disparar hacia el puntero.
         </li>
       </ul>
 
@@ -133,12 +117,11 @@
       <ul class="controles">
         <li>
           <strong><kbd>Esc</kbd></strong>
-          Abrir el menú de pausa o cerrarlo para seguir jugando.
+          Abrir o cerrar el menú de pausa.
         </li>
         <li>
           <strong><kbd>&#8593;</kbd> / <kbd>&#8595;</kbd> y <kbd>Enter</kbd></strong>
-          Elegir una opción del menú de pausa: reanudar, volver al menú
-          principal o terminar la partida.
+          Elegir una opción: reanudar, volver al menú o terminar la partida.
         </li>
       </ul>
     </section>

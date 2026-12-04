@@ -11,6 +11,7 @@ import {
 } from "./red/conexion.js";
 import { EVENTOS_CLIENTE, EVENTOS_SERVIDOR } from "./red/protocolo.js";
 
+const podio = document.querySelector(".podio");
 const ganadorPartida = document.querySelector("#ganador-partida");
 const elementosPuestos = {
   primero: {
@@ -33,7 +34,8 @@ const vacioSala = document.querySelector("#vacio-sala");
 const tablaLocal = document.querySelector("#tabla-local tbody");
 const vacioLocal = document.querySelector("#vacio-local");
 
-if (!(ganadorPartida instanceof HTMLSpanElement) ||
+if (!(podio instanceof HTMLElement) ||
+    !(ganadorPartida instanceof HTMLSpanElement) ||
     !(elementosPuestos.primero.nombre instanceof HTMLHeadingElement) ||
     !(elementosPuestos.primero.imagen instanceof HTMLImageElement) ||
     !(elementosPuestos.primero.puntaje instanceof HTMLSpanElement) ||
@@ -86,6 +88,9 @@ function mostrarPodio() {
   if (estado === null) {
     return;
   }
+
+  // En empate el primer puesto no va en dorado (ver css/fin_de_partida.css).
+  podio.classList.toggle("podio--empate", estado.ganadorPartida === null);
 
   if (estado.ganadorPartida === null) {
     ganadorPartida.textContent = "Empate";

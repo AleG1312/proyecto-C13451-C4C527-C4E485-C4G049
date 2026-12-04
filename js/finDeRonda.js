@@ -13,7 +13,6 @@ const puntajeCorredor = document.querySelector("#puntaje-corredor");
 const puntajeAtrapador = document.querySelector("#puntaje-atrapador");
 const ganadorRonda = document.querySelector("#ganador-ronda");
 const etiquetaGanador = document.querySelector("#etiqueta-ganador");
-const motivoRonda = document.querySelector("#motivo-ronda");
 const cuentaRegresiva = document.querySelector("#cuenta-regresiva");
 
 if (!(tituloResumen instanceof HTMLLegendElement) ||
@@ -23,7 +22,6 @@ if (!(tituloResumen instanceof HTMLLegendElement) ||
     !(puntajeAtrapador instanceof HTMLSpanElement) ||
     !(ganadorRonda instanceof HTMLElement) ||
     !(etiquetaGanador instanceof HTMLElement) ||
-    !(motivoRonda instanceof HTMLParagraphElement) ||
     !(cuentaRegresiva instanceof HTMLElement)) {
   throw new Error("No se encontraron los datos del resultado de la ronda.");
 }
@@ -33,12 +31,6 @@ if (obtenerSesion() === null || typeof io !== "function") {
   window.location.replace("index.html");
   throw new Error("No hay una sala activa en esta pestaña.");
 }
-
-// Texto que explica cómo terminó la ronda, según el motivo del servidor.
-const MOTIVOS = Object.freeze({
-  captura: "El atrapador atrapó al corredor.",
-  "tiempo-agotado": "Se agotó el tiempo: el corredor sobrevivió.",
-});
 
 // Cuenta regresiva hasta la siguiente ronda, que empieza cuando el servidor
 // cambia la fase de la sala (la conexión redirige a game.html solo).
@@ -56,7 +48,7 @@ function describirJugador(datosEstado, rol) {
 
 /**
  * Muestra el estado de la ronda que manda el servidor: nombres, puntajes
- * acumulados, ganador y motivo.
+ * acumulados y ganador.
  * @param {any} datosEstado - Estado que manda el servidor.
  */
 function mostrarEstado(datosEstado) {
@@ -67,13 +59,11 @@ function mostrarEstado(datosEstado) {
   puntajeCorredor.textContent = String(datosEstado.puntajes.corredor);
   puntajeAtrapador.textContent = String(datosEstado.puntajes.atrapador);
 
-  const { ganador, motivoFinal } = datosEstado.ronda;
+  const { ganador } = datosEstado.ronda;
 
   if (ganador !== null) {
     ganadorRonda.textContent = describirJugador(datosEstado, ganador);
   }
-
-  motivoRonda.textContent = MOTIVOS[motivoFinal] ?? "";
 }
 
 /** Escribe en pantalla los segundos que faltan para la siguiente ronda. */

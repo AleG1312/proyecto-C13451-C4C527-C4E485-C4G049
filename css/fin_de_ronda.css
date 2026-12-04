@@ -171,13 +171,6 @@ body > footer p {
     rgb(255 255 255 / 12%),
     var(--color-superficie) 70%
   );
-
-  /* Aro doble: un anillo de color del rol separado del borde blanco por una
-     franja oscura, más un halo suave del mismo color. */
-  box-shadow:
-    0 0 0 0.2rem var(--color-superficie),
-    0 0 0 0.45rem var(--color-aro),
-    0 0 1.1rem 0.3rem var(--color-aro-halo);
 }
 
 /* El puntaje (rondas ganadas) se muestra solo como número, bien separado de la
@@ -201,12 +194,8 @@ body > footer p {
 }
 
 /* Jugador 1: arriba a la izquierda, imagen a la izquierda con el nombre a su
-   derecha, el rol debajo de la imagen y el puntaje a la derecha. Su aro es
-   azul (corredor). */
+   derecha, el rol debajo de la imagen y el puntaje a la derecha. */
 .jugador--primero {
-  --color-aro: var(--color-secundario);
-  --color-aro-halo: rgb(22 76 168 / 55%);
-
   grid-column: 1;
   grid-row: 1;
   justify-self: start;
@@ -223,12 +212,8 @@ body > footer p {
 }
 
 /* Jugador 2: abajo a la derecha, en diagonal respecto al primero, nombre a la
-   izquierda de la imagen, rol debajo de la imagen y puntaje a la izquierda.
-   Su aro es rojo (atrapador). */
+   izquierda de la imagen, rol debajo de la imagen y puntaje a la izquierda. */
 .jugador--segundo {
-  --color-aro: var(--color-primario);
-  --color-aro-halo: rgb(215 25 32 / 50%);
-
   grid-column: 2;
   grid-row: 2;
   justify-self: end;
@@ -249,16 +234,6 @@ body > footer p {
 .ganador {
   margin: 0;
   text-align: center;
-}
-
-/* Debajo del ganador, una línea que explica cómo terminó la ronda. */
-.ganador--motivo {
-  margin-top: calc(-1 * var(--espacio-sm));
-  font-style: italic;
-}
-
-.ganador--motivo:empty {
-  display: none;
 }
 
 /* Cuenta regresiva hasta la siguiente ronda, debajo del resumen. */

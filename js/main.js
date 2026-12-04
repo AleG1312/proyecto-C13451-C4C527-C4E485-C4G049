@@ -10,6 +10,7 @@ import { iniciarBucleDibujo } from "./juego/cicloJuego.js";
 import { actualizarIndicadoresHabilidades } from "./interfaz/indicadorHabilidades.js";
 import { atenderEventosNuevos } from "./interfaz/efectos.js";
 import { prepararSonidos } from "./interfaz/sonidos.js";
+import { igualarAnchoJugadores } from "./interfaz/anchoJugadores.js";
 import { alRecibir, conectar, salirDeSala } from "./red/conexion.js";
 import { EVENTOS_SERVIDOR } from "./red/protocolo.js";
 
@@ -112,6 +113,7 @@ async function iniciarJuego() {
   }
 
   prepararSonidos();
+  igualarAnchoJugadores();
   actualizarIndicadorRonda(estadoPartida);
   mostrarNombres(estadoPartida);
   actualizarMarcador(estadoPartida);

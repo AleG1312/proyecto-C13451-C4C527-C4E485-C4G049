@@ -349,12 +349,20 @@ body > footer p {
     margin-block: auto;
   }
 
+  /* Las tarjetas nunca pasan del ancho de la caja del mapa; el ancho lo
+     copia js/interfaz/anchoJugadores.js en --ancho-mapa. */
   .jugadores {
     flex-shrink: 0;
+    flex-wrap: nowrap;
+    width: min(100%, 60rem, var(--ancho-mapa, 60rem));
     padding-block: 0;
   }
 
+  /* Se reparten la línea a partes iguales aunque el mapa quede angosto; un
+     nombre largo se corta con puntos suspensivos. */
   .jugador {
+    flex: 1 1 0;
+    min-width: 0;
     padding-block: var(--espacio-xs);
   }
 }
