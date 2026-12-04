@@ -74,8 +74,8 @@ for (const rol of ["corredor", "atrapador"]) {
     const estado = estadoFresco();
     const seleccionar = crearSelectorCuadro(rol);
     estado.entradas.teclasPresionadas.add(CONTROLES[rol].derecha);
-    for (let t = 0; t < 2500; t += 16) {
-      estado.tiempo.transcurridoMs = t;
+    for (let tiempoMs = 0; tiempoMs < 2500; tiempoMs += 16) {
+      estado.tiempo.transcurridoMs = tiempoMs;
       actualizarMovimiento(estado, 16);
     }
     const posicion = { ...estado.jugadores[rol].posicion };

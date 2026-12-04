@@ -1,9 +1,9 @@
-import js from "@eslint/js";
+import eslintJs from "@eslint/js";
 import globals from "globals";
 
 export default [
   { ignores: ["node_modules/"] },
-  js.configs.recommended,
+  eslintJs.configs.recommended,
   {
     files: ["js/**/*.js"],
     languageOptions: {
