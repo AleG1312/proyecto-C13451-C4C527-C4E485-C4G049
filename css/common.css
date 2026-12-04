@@ -55,24 +55,30 @@ body {
   line-height: 1.5;
 }
 
-body > header,
-body > main {
-  width: min(calc(100% - var(--espacio-lg)), var(--ancho-contenido));
-  margin-inline: auto;
-}
-
+/* El encabezado forma una franja de borde a borde que espeja al pie: mismo
+   fondo y borde azul, pero abajo en lugar de arriba. El relleno lateral
+   alinea los botones con el ancho del contenido principal. */
 body > header {
   display: flex;
   flex-wrap: wrap;
   gap: var(--espacio-sm);
   align-items: center;
   justify-content: space-between;
+  width: 100%;
   min-height: 4rem;
-  padding-block: var(--espacio-sm);
+  padding-block: var(--espacio-xs);
+  padding-inline: max(
+    var(--espacio-sm),
+    calc((100% - var(--ancho-contenido)) / 2)
+  );
+  border-bottom: 2px solid var(--color-secundario);
+  background-color: rgb(13 31 66 / 88%);
 }
 
 body > main {
   flex: 1;
+  width: min(calc(100% - var(--espacio-lg)), var(--ancho-contenido));
+  margin-inline: auto;
   padding-block: var(--espacio-sm) var(--espacio-lg);
 }
 
@@ -171,7 +177,7 @@ button {
   display: inline-block;
   min-height: 2.75rem;
   padding: 0.8rem var(--espacio-md);
-  border: 2px solid var(--color-texto);
+  border: 2px solid transparent;
   border-radius: var(--radio-borde);
   color: var(--color-texto);
   background-color: var(--color-primario);
