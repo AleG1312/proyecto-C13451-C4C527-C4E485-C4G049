@@ -61,8 +61,8 @@ function simular(estado, msTotales, teclas = [], conDash = false) {
     mapa.paredes.length === 41 && mapa.plataformas.length === 8 &&
     mapa.puertas.length === 7,
     `${mapa.paredes.length}/${mapa.plataformas.length}/${mapa.puertas.length}`);
-  comprobar("las puertas empiezan abiertas",
-    mapa.puertas.every((p) => p.abierta === true && p.cierraEnMs === null && p.abreEnMs === null));
+  comprobar("las puertas empiezan cerradas",
+    mapa.puertas.every((p) => p.abierta === false && p.cierraEnMs === null));
 
   const pos = obtenerPosicionesIniciales(mapa, 24);
   comprobar("posiciones iniciales (160,471) y (680,471)",
@@ -74,8 +74,11 @@ function simular(estado, msTotales, teclas = [], conDash = false) {
     comprobar(`posición inicial de ${rol} sin colisión`,
       !chocaConObstaculo(obtenerRectangulo(j), estadoPartida.mapa));
   }
-  comprobar("los obstáculos sólidos excluyen plataformas y puertas abiertas",
-    obtenerObstaculos(estadoPartida.mapa).length === 41);
+  comprobar("los obstáculos sólidos son paredes y puertas cerradas (48)",
+    obtenerObstaculos(estadoPartida.mapa).length === 48,
+    `obstáculos=${obtenerObstaculos(estadoPartida.mapa).length}`);
+  comprobar("sin incluir puertas son solo las 41 paredes",
+    obtenerObstaculos(estadoPartida.mapa, false).length === 41);
 }
 
 // --- 2. Límites y colisiones con paredes ---
@@ -232,57 +235,70 @@ function simular(estado, msTotales, teclas = [], conDash = false) {
   comprobar("con ↓ desciende la plataforma (y=426)", a3.posicion.y === 426, `y=${a3.posicion.y}`);
 }
 
-// --- 7. Puertas: el corredor las cierra, se reabren solas, no frenan balas ---
+// --- 7. Puertas cerradas por defecto, se abren con un jugador cerca ---
+// --- y disparo: se frena en paredes y puertas cerradas, no en abiertas ---
 {
   const e = estadoFresco();
   const puerta = e.mapa.puertas.find((p) => p.id === "puerta-10-10");
+  comprobar("las puertas empiezan cerradas", e.mapa.puertas.every((p) => p.abierta === false));
+
   e.jugadores.corredor.posicion = { x: 409, y: 471 };
   actualizarPuertas(e, 0);
-  comprobar("el corredor encima empieza a contar 2s", puerta.abierta === true && puerta.cierraEnMs === 2000);
-  actualizarPuertas(e, 1999);
-  comprobar("a los 1999ms sigue abierta", puerta.abierta === true);
-  e.tiempo.transcurridoMs = 2000;
-  actualizarPuertas(e, 2000);
-  comprobar("a los 2s se cierra y se reabre a los 4s", puerta.abierta === false && puerta.abreEnMs === 6000);
-  comprobar("al cerrarse saca al corredor de la puerta (x=440)", e.jugadores.corredor.posicion.x === 440,
-    `x=${e.jugadores.corredor.posicion.x}`);
-  comprobar("al cerrarse avisa a la interfaz",
-    e.realimentacion.eventos.some((ev) => ev.tipo === "puerta-cerrada"));
-  actualizarPuertas(e, 5999);
-  comprobar("a los 5999ms sigue cerrada", puerta.abierta === false);
-  actualizarPuertas(e, 6000);
-  comprobar("a los 6s se reabre", puerta.abierta === true && puerta.abreEnMs === null);
+  comprobar("con un jugador cerca la puerta se abre de inmediato",
+    puerta.abierta === true && puerta.cierraEnMs === null);
+
+  e.jugadores.corredor.posicion = { x: 300, y: 471 };
+  actualizarPuertas(e, 1000);
+  comprobar("al alejarse empieza la demora de 500ms", puerta.cierraEnMs === 1500);
+  actualizarPuertas(e, 1499);
+  comprobar("a los 1499ms sigue abierta", puerta.abierta === true);
+  actualizarPuertas(e, 1500);
+  comprobar("a los 500ms se cierra sola", puerta.abierta === false && puerta.cierraEnMs === null);
 
   const e1 = estadoFresco();
   const p1 = e1.mapa.puertas.find((p) => p.id === "puerta-10-10");
   e1.jugadores.corredor.posicion = { x: 409, y: 471 };
-  actualizarPuertas(e1, 0);
+  actualizarPuertas(e1, 100);
   e1.jugadores.corredor.posicion = { x: 300, y: 471 };
-  actualizarPuertas(e1, 1000);
-  comprobar("si el corredor se baja antes, el contador se reinicia", p1.cierraEnMs === null);
+  actualizarPuertas(e1, 200);
+  comprobar("si alguien se aleja, el contador queda en 700", p1.cierraEnMs === 700);
   e1.jugadores.atrapador.posicion = { x: 409, y: 471 };
-  actualizarPuertas(e1, 1000);
-  actualizarPuertas(e1, 4000);
-  comprobar("el atrapador no puede cerrar puertas", p1.abierta === true);
+  actualizarPuertas(e1, 700);
+  comprobar("cualquier jugador abre la puerta y limpia el contador",
+    p1.abierta === true && p1.cierraEnMs === null);
 
+  // Disparo hacia la izquierda desde x=340: la puerta-6-10 (x 240..280) interpone.
   const e2 = estadoFresco();
-  e2.mapa.puertas.forEach((p) => { p.abierta = false; });
   e2.jugadores.atrapador.posicion = { x: 340, y: 471 };
-  e2.jugadores.corredor.posicion = { x: 650, y: 471 };
-  e2.entradas.puntero = { x: 900, y: 483 };
+  e2.jugadores.corredor.posicion = { x: 160, y: 471 };
+  e2.entradas.puntero = { x: 0, y: 483 };
   e2.entradas.disparoSolicitado = true;
   actualizarDisparo(e2, 0);
-  comprobar("la bala atraviesa puerta cerrada y paredes y acierta (x=650)",
-    e2.ultimoDisparo.acerto === true && e2.ultimoDisparo.destino.x === 650,
+  comprobar("la bala se frena en la puerta cerrada (x=280) y no acierta",
+    e2.ultimoDisparo.acerto === false && e2.ultimoDisparo.destino.x === 280,
     JSON.stringify(e2.ultimoDisparo));
+
   const e3 = estadoFresco();
+  e3.mapa.puertas.find((p) => p.id === "puerta-6-10").abierta = true;
   e3.jugadores.atrapador.posicion = { x: 340, y: 471 };
-  e3.jugadores.corredor.posicion = { x: 800, y: 100 };
-  e3.entradas.puntero = { x: 900, y: 483 };
+  e3.jugadores.corredor.posicion = { x: 160, y: 471 };
+  e3.entradas.puntero = { x: 0, y: 483 };
   e3.entradas.disparoSolicitado = true;
   actualizarDisparo(e3, 0);
-  comprobar("si falla, la bala llega hasta el borde del mapa (x=960)", e3.ultimoDisparo.destino.x === 960,
-    JSON.stringify(e3.ultimoDisparo.destino));
+  comprobar("la bala atraviesa la puerta abierta y acierta al corredor (x=184)",
+    e3.ultimoDisparo.acerto === true && e3.ultimoDisparo.destino.x === 184,
+    JSON.stringify(e3.ultimoDisparo));
+
+  const e4 = estadoFresco();
+  e4.mapa.puertas.find((p) => p.id === "puerta-6-10").abierta = true;
+  e4.jugadores.atrapador.posicion = { x: 340, y: 471 };
+  e4.jugadores.corredor.posicion = { x: 160, y: 100 };
+  e4.entradas.puntero = { x: 0, y: 483 };
+  e4.entradas.disparoSolicitado = true;
+  actualizarDisparo(e4, 0);
+  comprobar("si falla, la bala se frena en la pared (x=120), no en el borde",
+    e4.ultimoDisparo.acerto === false && e4.ultimoDisparo.destino.x === 120,
+    JSON.stringify(e4.ultimoDisparo.destino));
 }
 
 // --- 8. Dash: perfil sinusoidal, lo frenan las puertas cerradas, 50% si ralentizado ---
@@ -358,15 +374,14 @@ function simular(estado, msTotales, teclas = [], conDash = false) {
   const e2 = estadoFresco();
   e2.jugadores.corredor.posicion = { x: 300, y: 100 };
   e2.fase = "fin-ronda";
-  e2.mapa.puertas[0].abierta = false;
-  e2.mapa.puertas[0].abreEnMs = 30000;
+  e2.mapa.puertas[0].abierta = true;
   e2.mapa.puertas[1].cierraEnMs = 29000;
   prepararSiguienteRonda(e2);
   comprobar("prepararSiguienteRonda restaura posiciones iniciales",
     e2.jugadores.corredor.posicion.x === 160 && e2.jugadores.corredor.posicion.y === 471 &&
     e2.jugadores.atrapador.posicion.x === 680 && e2.jugadores.atrapador.posicion.y === 471);
-  comprobar("prepararSiguienteRonda reabre las puertas y borra sus contadores",
-    e2.mapa.puertas.every((p) => p.abierta && p.cierraEnMs === null && p.abreEnMs === null));
+  comprobar("prepararSiguienteRonda cierra las puertas y borra sus contadores",
+    e2.mapa.puertas.every((p) => !p.abierta && p.cierraEnMs === null));
 }
 
 // --- 10. Persistencia del estado entre pantallas ---
@@ -384,7 +399,7 @@ function simular(estado, msTotales, teclas = [], conDash = false) {
   const ok = restaurarEstadoPartida(destino);
   comprobar("el estado (mapa, jugadores, puertas) se guarda y restaura",
     ok === true && destino.mapa.paredes.length === 41 && destino.mapa.puertas.length === 7 &&
-    destino.mapa.puertas.every((p) => p.abierta === true) &&
+    destino.mapa.puertas.every((p) => p.abierta === false) &&
     destino.jugadores.corredor.posicionInicial.x === 160);
 }
 

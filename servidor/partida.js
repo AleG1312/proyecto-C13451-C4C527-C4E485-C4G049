@@ -57,7 +57,6 @@ export function crearInstantanea(estado) {
       id: puerta.id,
       abierta: puerta.abierta,
       cierraEnMs: puerta.cierraEnMs,
-      abreEnMs: puerta.abreEnMs,
     })),
   });
 }

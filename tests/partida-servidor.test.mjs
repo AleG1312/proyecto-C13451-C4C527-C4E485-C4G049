@@ -226,7 +226,6 @@ test("la instantanea es pequena, independiente y serializable", () => {
   const puerta = estado.mapa.puertas[0];
   puerta.abierta = false;
   puerta.cierraEnMs = 1200;
-  puerta.abreEnMs = 5200;
 
   const instantanea = crearInstantanea(estado);
   const serializada = JSON.stringify(instantanea);
@@ -246,7 +245,6 @@ test("la instantanea es pequena, independiente y serializable", () => {
     id: puerta.id,
     abierta: false,
     cierraEnMs: 1200,
-    abreEnMs: 5200,
   });
 
   instantanea.jugadores.corredor.nombre = "Copia";

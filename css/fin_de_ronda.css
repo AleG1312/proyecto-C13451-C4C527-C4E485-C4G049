@@ -84,6 +84,7 @@ body > footer p {
   border-radius: var(--radio-borde);
   background-color: rgb(13 31 66 / 92%);
   box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 40%);
+  animation: fin-ronda-aparecer 400ms ease-out both;
 }
 
 /* El título del resumen es una leyenda: interrumpe el borde de la caja
@@ -259,39 +260,12 @@ body > footer p {
   display: none;
 }
 
-/* Cuenta regresiva hasta la siguiente ronda, entre el resumen y el menú. */
+/* Cuenta regresiva hasta la siguiente ronda, debajo del resumen. */
 .cuenta-regresiva {
   margin: 0;
   font-size: 1.15rem;
   text-align: center;
-}
-
-/* El menú de acciones queda centrado y la acción principal usa el rojo y el
-   tamaño del botón "Crear sala" de la pantalla de configuración. */
-nav ul {
-  justify-content: center;
-}
-
-nav a {
-  width: min(100%, 20rem);
-  padding: 0.8rem var(--espacio-md);
-  border: 2px solid transparent;
-  box-shadow: 0 0.35rem 0 rgb(117 10 14 / 90%);
-  font-size: 1.15rem;
-  font-weight: 700;
-  text-align: center;
-  background-color: var(--color-primario);
-}
-
-/* Al cargar, el resumen y el menú entran uno tras otro, como en reglas y
-   créditos. */
-.resumen,
-body > main nav {
-  animation: fin-ronda-aparecer 400ms ease-out both;
-}
-
-body > main nav {
-  animation-delay: 150ms;
+  animation: fin-ronda-aparecer 400ms ease-out 150ms both;
 }
 
 @keyframes fin-ronda-aparecer {

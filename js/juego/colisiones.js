@@ -1,6 +1,6 @@
 // Módulo de colisiones: conversión de jugadores a rectángulos, detección de
 // solapamiento y obstáculos sólidos del mapa (paredes y puertas cerradas; las
-// plataformas no bloquean y las balas ignoran las puertas).
+// plataformas no bloquean y las balas solo atraviesan puertas abiertas).
 
 /** @typedef {import("../estado/tipos.js").Rectangulo} Rectangulo */
 /** @typedef {import("../estado/tipos.js").Jugador} Jugador */
@@ -38,7 +38,8 @@ export function seSolapan(primero, segundo) {
 
 /**
  * Elementos que bloquean el paso: paredes y, salvo que se indique lo contrario,
- * las puertas cerradas. El disparo ignora las puertas.
+ * las puertas cerradas. Las plataformas nunca bloquean y las puertas abiertas
+ * tampoco: la bala solo se frena con paredes y puertas cerradas.
  * @param {Mapa} mapa
  * @param {boolean} incluirPuertas - False para tratar las puertas como aire.
  * @returns {Rectangulo[]}

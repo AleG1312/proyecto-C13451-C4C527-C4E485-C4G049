@@ -14,7 +14,6 @@ const puntajeAtrapador = document.querySelector("#puntaje-atrapador");
 const ganadorRonda = document.querySelector("#ganador-ronda");
 const etiquetaGanador = document.querySelector("#etiqueta-ganador");
 const motivoRonda = document.querySelector("#motivo-ronda");
-const accionFinRonda = document.querySelector("#accion-fin-ronda");
 const cuentaRegresiva = document.querySelector("#cuenta-regresiva");
 
 if (!(tituloResumen instanceof HTMLLegendElement) ||
@@ -25,7 +24,6 @@ if (!(tituloResumen instanceof HTMLLegendElement) ||
     !(ganadorRonda instanceof HTMLElement) ||
     !(etiquetaGanador instanceof HTMLElement) ||
     !(motivoRonda instanceof HTMLParagraphElement) ||
-    !(accionFinRonda instanceof HTMLAnchorElement) ||
     !(cuentaRegresiva instanceof HTMLElement)) {
   throw new Error("No se encontraron los datos del resultado de la ronda.");
 }
