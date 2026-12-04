@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import express from "express";
 import { Server } from "socket.io";
+import { crearGestorPartidas } from "./partida.js";
 import { crearGestorSalas } from "./salas.js";
 
 const PUERTO = Number(process.env.PORT ?? 3000);
@@ -40,13 +41,23 @@ app.get("/:pagina", (peticion, respuesta, siguiente) => {
 const servidorHttp = createServer(app);
 const io = new Server(servidorHttp);
 
-// La partida (servidor/partida.js) se conecta con los ganchos alIniciar y
-// alDetener, y usa cambiarFase, emitirSala y registrarResultado del gestor.
-const salas = crearGestorSalas(io);
+// Ambos gestores se completan antes de aceptar conexiones. Las salas llaman
+// los ganchos de partida y la partida usa estos servicios para actualizar
+// fases, emitir la sala y registrar resultados.
+const serviciosSalas = {};
+const partidas = crearGestorPartidas(io, serviciosSalas);
+const salas = crearGestorSalas(io, {
+  alIniciar: partidas.alIniciar,
+  alDetener: partidas.alDetener,
+  alDesconectar: partidas.alDesconectar,
+  alReconectar: partidas.alReconectar,
+});
+Object.assign(serviciosSalas, salas);
 
 io.on("connection", (socket) => {
   console.log(`Conectado: ${socket.id}`);
   salas.atender(socket);
+  partidas.atender(socket);
 
   socket.on("disconnect", (motivo) => {
     console.log(`Desconectado: ${socket.id} (${motivo})`);
