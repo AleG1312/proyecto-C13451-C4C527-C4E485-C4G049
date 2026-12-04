@@ -67,6 +67,11 @@
             </div>
         </fieldset>
 
+        <!-- Cuenta hasta la siguiente ronda; al cambiar la fase del servidor
+             la página redirige sola a game.html. -->
+        <p class="cuenta-regresiva">Siguiente ronda en
+            <strong id="cuenta-regresiva">5</strong>&nbsp;s</p>
+
         <!-- nav usado dentro de main por el estilo de menú de videojuego-->
         <nav>
             <ul>
@@ -81,7 +86,8 @@
             Proyecto del curso <abbr title="Desarrollo de Aplicaciones Web">CI-0137</abbr>,
             <abbr title="Universidad de Costa Rica">UCR</abbr>.</small></p>
     </footer>
-    <!-- Muestra el resultado guardado de la ronda recién terminada. -->
+    <!-- Socket.IO lo sirve el propio servidor; luego, el estado de la sala. -->
+    <script src="/socket.io/socket.io.js"></script>
     <script type="module" src="js/finDeRonda.js"></script>
 </body>
 
