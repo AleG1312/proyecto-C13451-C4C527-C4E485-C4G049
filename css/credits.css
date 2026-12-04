@@ -156,6 +156,22 @@ dialog tr:first-child td {
   }
 }
 
+/* En computadora la página cabe completa: título, tarjetas y botón se
+   centran en la ventana y los cuatro integrantes van en una sola fila. */
+@media (width > 48rem) {
+  body > main {
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+  }
+
+  .integrantes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: none;
+    margin-block: var(--espacio-lg);
+  }
+}
+
 /* En pantallas angostas la foto se reduce y "Cerrar" ocupa todo el ancho. */
 @media (width < 30rem) {
   :root {

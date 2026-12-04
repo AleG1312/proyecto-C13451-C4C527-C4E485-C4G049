@@ -18,7 +18,50 @@
   display: grid;
   grid-template-columns: minmax(9rem, 1fr) minmax(20rem, 4fr) minmax(9rem, 1fr);
   gap: var(--espacio-md);
-  align-content: center;
+  align-content: safe center;
+}
+
+/* En computadora, el ancho del mapa (16:9) sale del alto libre de la
+   ventana: así título, sala y panel de la partida caben sin desplazar. Los
+   laterales se quedan con el ancho de una tarjeta de jugador. */
+@media (width > 48rem) {
+  .lobby {
+    grid-template-columns:
+      minmax(9rem, 14rem)
+      minmax(20rem, min(48rem, calc((100dvh - 27rem) * 16 / 9)))
+      minmax(9rem, 14rem);
+    justify-content: center;
+  }
+
+  /* Cuando aparecen los resultados de la sala, comparten la última fila con
+     el panel de la partida (que pasa a la columna izquierda) para no robarle
+     alto al mapa; si hay muchos resultados, la tabla se desplaza por dentro. */
+  .lobby:has(.historial-sala:not([hidden])) {
+    grid-template-columns:
+      minmax(9rem, 14rem)
+      minmax(20rem, min(48rem, calc((100dvh - 30rem) * 16 / 9)))
+      minmax(9rem, 14rem);
+  }
+
+  .lobby:has(.historial-sala:not([hidden])) .inicio-partida {
+    grid-row: 3;
+    grid-column: 1;
+  }
+
+  .lobby > .historial-sala {
+    grid-row: 3;
+    grid-column: 2 / -1;
+    align-content: start;
+    height: 9.5rem;
+    overflow-y: auto;
+  }
+
+  /* En ventanas bajas el círculo de ambos jugadores (anfitrión e invitado)
+     se achica igual, para que su tarjeta no empuje el panel de la partida
+     sobre el pie de página. */
+  .sala .jugador__avatar {
+    width: min(100%, 7.5rem, 13dvh);
+  }
 }
 
 .lobby > * {

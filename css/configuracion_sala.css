@@ -32,7 +32,7 @@
 .configuracion {
   display: grid;
   gap: var(--espacio-md);
-  align-content: center;
+  align-content: safe center;
 }
 
 /* .configuracion__titulo toma tamaño y sombra del h1 común (css/common.css). */
@@ -94,8 +94,12 @@
   align-items: center;
 }
 
+/* En computadora el alto de la ventana también limita la imagen, para que
+   todo el formulario quepa sin desplazar. */
 .selector-mapa__imagen {
   width: 100%;
+  max-width: 45dvh;
+  justify-self: center;
   aspect-ratio: 1;
   border: 2px solid var(--color-secundario);
   border-radius: var(--radio-borde);

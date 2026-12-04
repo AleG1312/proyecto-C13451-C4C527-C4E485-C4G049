@@ -317,6 +317,48 @@ body > footer p {
   text-align: right;
 }
 
+/* En computadora la partida ocupa exactamente la ventana: el área del juego
+   toma el alto que dejan el título y las tarjetas, y el canvas (16:9) se
+   ajusta a ese alto con unidades de contenedor (cqh), así nunca hay que
+   desplazarse para ver el mapa completo. */
+@media (width > 48rem) {
+  body > main {
+    gap: var(--espacio-xs);
+    padding-block: var(--espacio-xs);
+  }
+
+  .area-juego {
+    display: flex;
+    flex: 1 1 0;
+    justify-content: center;
+    width: 100%;
+    min-height: 0;
+    container-type: size;
+  }
+
+  /* Ancho = (alto libre menos leyenda, relleno inferior y bordes) por 16/9,
+     más el relleno y los bordes laterales; nunca más de 60rem ni del ancho
+     disponible. */
+  .canvas-contenedor {
+    width: min(
+      100%,
+      60rem,
+      calc((100cqh - 2.9rem) * 16 / 9 + 2.15rem)
+    );
+    height: fit-content;
+    margin-block: auto;
+  }
+
+  .jugadores {
+    flex-shrink: 0;
+    padding-block: 0;
+  }
+
+  .jugador {
+    padding-block: var(--espacio-xs);
+  }
+}
+
 /* En pantallas estrechas (tableta o menos), las tarjetas de los jugadores se
    apilan a lo ancho completo y recuperan la misma orientación. */
 @media (width <= 48rem) {

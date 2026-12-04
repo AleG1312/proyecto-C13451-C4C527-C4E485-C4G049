@@ -36,9 +36,9 @@
 .inicio {
   display: grid;
   grid-template-columns: minmax(15rem, 26rem) minmax(18rem, 32rem);
-  gap: clamp(2rem, 7vw, 7rem);
+  gap: var(--espacio-lg) clamp(2rem, 7vw, 7rem);
   align-items: center;
-  place-content: center;
+  place-content: safe center;
 }
 
 /* Tamaño y sombra vienen del h1 común (css/common.css). */
@@ -50,7 +50,9 @@
    espacio ni la composición de la pantalla. */
 .inicio__imagen {
   width: 100%;
-  max-width: 24rem;
+
+  /* El alto de la ventana también la limita, para que quepa sin desplazar. */
+  max-width: min(24rem, 55vh);
   aspect-ratio: 1;
   justify-self: center;
   border: 2px solid var(--color-secundario);

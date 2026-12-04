@@ -102,11 +102,50 @@ body > footer p {
   margin-block: 0;
 }
 
+/* Pantalla completa en computadora: con el zoom al 100 % cada página cabe en
+   la ventana sin desplazarse. Se toma lo que mide la ventana menos el
+   encabezado y el pie; cada hoja propia reparte ese alto entre su contenido.
+   En pantallas bajas (laptops de 768 px o con escalado de Windows) toda la
+   interfaz se reduce un poco, porque todas las medidas están en rem. En
+   móvil se conserva el desplazamiento normal. */
+@media (width > 48rem) {
+  body {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  body > header {
+    min-height: 3.5rem;
+    padding-block: 0.25rem;
+  }
+
+  body > main {
+    min-height: 0;
+    padding-block: var(--espacio-sm);
+  }
+
+  body > footer {
+    padding-block: 0.35rem;
+  }
+}
+
+@media (width > 48rem) and (height <= 50rem) {
+  html {
+    font-size: 93.75%;
+  }
+}
+
+@media (width > 48rem) and (height <= 40rem) {
+  html {
+    font-size: 87.5%;
+  }
+}
+
 /* Título principal de cada pantalla: mismo tamaño, sombra e iluminación azul
    en toda la aplicación. Las hojas propias solo deciden su ubicación. */
 h1 {
   margin: 0;
-  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-size: clamp(2rem, min(5vw, 7vh), 3.5rem);
   line-height: 1;
   text-align: center;
   text-shadow:

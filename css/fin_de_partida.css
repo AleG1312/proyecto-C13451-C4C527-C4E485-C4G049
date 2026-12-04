@@ -13,7 +13,7 @@
   display: grid;
   grid-template-columns: minmax(0, var(--fin-partida-ancho));
   gap: var(--espacio-lg);
-  place-content: center;
+  place-content: safe center;
 }
 
 /* .fin-partida__titulo toma tamaño y sombra del h1 común (css/common.css). */
@@ -176,6 +176,51 @@
   from {
     opacity: 0;
     transform: translateY(2rem);
+  }
+}
+
+/* En computadora la pantalla cabe completa: podio y acciones a la izquierda,
+   marcadores a la derecha. Los escalones toman su altura del alto de la
+   ventana y cada tabla se desplaza por dentro si acumula muchas partidas. */
+@media (width > 48rem) {
+  :root {
+    --fin-partida-escalon: clamp(4rem, 12dvh, 7rem);
+    --fin-partida-escalon-ganador: clamp(6rem, 19dvh, 10rem);
+  }
+
+  .fin-partida {
+    grid-template:
+      "titulo titulo" auto
+      "podio marcadores" auto
+      "acciones marcadores" 1fr
+      / minmax(0, 26rem) minmax(0, 36rem);
+    gap: var(--espacio-md) var(--espacio-lg);
+  }
+
+  .fin-partida__titulo {
+    grid-area: titulo;
+  }
+
+  .podio {
+    grid-area: podio;
+  }
+
+  .marcadores {
+    grid-area: marcadores;
+    align-content: start;
+  }
+
+  .marcadores__grupo {
+    max-height: calc((100dvh - 19rem) / 2);
+    overflow-y: auto;
+  }
+
+  .acciones {
+    grid-area: acciones;
+  }
+
+  .acciones__lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
