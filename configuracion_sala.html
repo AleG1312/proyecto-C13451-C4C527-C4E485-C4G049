@@ -70,7 +70,7 @@
                             <label class="opciones-sala__etiqueta" for="rondas">Rondas:</label>
                             <select class="opciones-sala__control" id="rondas" name="rondas">
                                 <option value="1">1</option>
-                                <option value="3">3</option>
+                                <option value="3" selected="selected">3</option>
                                 <option value="5">5</option>
                                 <option value="7">7</option>
                             </select>
@@ -85,20 +85,12 @@
                                 <option value="120">120s</option>
                             </select>
                         </p>
-
-                        <!-- Modalidad -->
-                        <p class="opciones-sala__campo">
-                            <label class="opciones-sala__etiqueta" for="modalidad">Modalidad:</label>
-                            <select class="opciones-sala__control" id="modalidad" name="modalidad">
-                                <option value="facil">Fácil</option>
-                                <option value="media">Media</option>
-                                <option value="dificil">Difícil</option>
-                            </select>
-                        </p>
                     </div>
                 </fieldset>
 
                 <button class="boton-principal formulario-sala__crear" type="submit">Crear sala</button>
+
+                <p class="formulario-sala__error" role="alert" hidden="hidden"></p>
             </form>
         </main>
 
@@ -108,5 +100,8 @@
                 <abbr title="Universidad de Costa Rica">UCR</abbr>.</small></p>
         </footer>
 
+        <!-- Socket.IO lo sirve el propio servidor; luego, la creación de la sala. -->
+        <script src="/socket.io/socket.io.js"></script>
+        <script type="module" src="js/configuracionSala.js"></script>
     </body>
 </html>

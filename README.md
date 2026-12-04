@@ -32,11 +32,11 @@ El juego está inicialmente planteado para ser multijugador con dos participante
    
 2. El corredor puede realizar un dash (desplazamiento rápido) hacia cualquier dirección sobre el plano del mapa. Tras ser usado, el ladrón debe esperar una cantidad de segundos antes de realizar el siguiente dash. No hay un límite de dashes en la partida.
 
-3. El atrapador puede disparar un arma. La bala recorrerá una línea recta hasta alcanzar al corredor o una pared. El movimiento será instantáneo, por lo que solo atrapará al corredor si este se encuentra en la trayectoria de fuego al momento del disparo. Si el arma no impacta con este, se ralentiza el movimiento del atrapador brevemente. Si el arma alcanza al corredor, ralentiza su movimiento por unos segundos. El atrapador debe esperar a que su arma se recargue antes de poder volver a utilizarla. No hay límite de disparos en la partida.
+3. El atrapador puede disparar un arma. La bala recorrerá una línea recta, atravesando paredes y puertas, hasta alcanzar al corredor o el borde del mapa. El movimiento será instantáneo, por lo que solo atrapará al corredor si este se encuentra en la trayectoria de fuego al momento del disparo. Si el arma no impacta con este, se ralentiza el movimiento del atrapador brevemente. Si el arma alcanza al corredor, ralentiza su movimiento por unos segundos. El atrapador debe esperar a que su arma se recargue antes de poder volver a utilizarla. No hay límite de disparos en la partida.
 
 4. El mapa va a habilitar plataformas en posiciones específicas. Ambos jugadores pueden saltar y descender de las plataformas. Tanto el dash como el disparo del arma pueden traspasar las plataformas sin afectar sus mecánicas respectivas.
 
-5. El mapa va a contar con puertas en distintas posiciones. Si la puerta está abierta, ambos jugadores pueden atravesarla. Si la puerta está cerrada, ningún jugador puede atravesarla. El corredor puede cerrar la puerta al estar un par de segundos sobre ella. La puerta se abrirá automáticamente después de un tiempo.
+5. El mapa va a contar con puertas en distintas posiciones. Si la puerta está abierta, ambos jugadores pueden atravesarla. Si la puerta está cerrada, ningún jugador puede atravesarla, ni siquiera con el dash; las balas sí la atraviesan. El corredor puede cerrar la puerta al estar un par de segundos sobre ella. La puerta se abrirá automáticamente después de un tiempo.
 
 
 ## Información de sincronización
@@ -81,6 +81,17 @@ Sitemap y flujo de navegación básico.
 ## Wireflow
 El wireflow se desarrolló como un prototipo de baja fidelidad que contectaba los wireframes digitales previamente creados. El mismo se puede visualizar en el siguiente enlace: [wireflow](https://www.figma.com/proto/HbBErAGWRE54kvbchXPBum/Wireframes-y-Wireflow?node-id=3-3&p=f&t=Z2KZ14S1FUJYVxws-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=3%3A3)
 
+
+## Ejecutar el juego
+
+El servidor (Express y Socket.IO) sirve las páginas y mantiene el estado de cada sala. Las páginas ya no se abren con Live Server ni como archivo local.
+
+```bash
+npm install
+npm start
+```
+
+Luego se abre `http://localhost:3000`. Los demás equipos de la misma red entran con la IP de la máquina que corre el servidor, por ejemplo `http://192.168.1.20:3000`.
 
 ## Lint de estilos
 

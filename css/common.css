@@ -55,24 +55,30 @@ body {
   line-height: 1.5;
 }
 
-body > header,
-body > main {
-  width: min(calc(100% - var(--espacio-lg)), var(--ancho-contenido));
-  margin-inline: auto;
-}
-
+/* El encabezado forma una franja de borde a borde que espeja al pie: mismo
+   fondo y borde azul, pero abajo en lugar de arriba. El relleno lateral
+   alinea los botones con el ancho del contenido principal. */
 body > header {
   display: flex;
   flex-wrap: wrap;
   gap: var(--espacio-sm);
   align-items: center;
   justify-content: space-between;
+  width: 100%;
   min-height: 4rem;
-  padding-block: var(--espacio-sm);
+  padding-block: var(--espacio-xs);
+  padding-inline: max(
+    var(--espacio-sm),
+    calc((100% - var(--ancho-contenido)) / 2)
+  );
+  border-bottom: 2px solid var(--color-secundario);
+  background-color: rgb(13 31 66 / 88%);
 }
 
 body > main {
   flex: 1;
+  width: min(calc(100% - var(--espacio-lg)), var(--ancho-contenido));
+  margin-inline: auto;
   padding-block: var(--espacio-sm) var(--espacio-lg);
 }
 
@@ -94,6 +100,59 @@ p {
 
 body > footer p {
   margin-block: 0;
+}
+
+/* Pantalla completa en computadora: con el zoom al 100 % cada página cabe en
+   la ventana sin desplazarse. Se toma lo que mide la ventana menos el
+   encabezado y el pie; cada hoja propia reparte ese alto entre su contenido.
+   En pantallas bajas (laptops de 768 px o con escalado de Windows) toda la
+   interfaz se reduce un poco, porque todas las medidas están en rem. En
+   móvil se conserva el desplazamiento normal. */
+@media (width > 48rem) {
+  body {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  body > header {
+    min-height: 3.5rem;
+    padding-block: 0.25rem;
+  }
+
+  body > main {
+    min-height: 0;
+    padding-block: var(--espacio-sm);
+  }
+
+  body > footer {
+    padding-block: 0.35rem;
+  }
+}
+
+@media (width > 48rem) and (height <= 50rem) {
+  html {
+    font-size: 93.75%;
+  }
+}
+
+@media (width > 48rem) and (height <= 40rem) {
+  html {
+    font-size: 87.5%;
+  }
+}
+
+/* Título principal de cada pantalla: mismo tamaño, sombra e iluminación azul
+   en toda la aplicación. Las hojas propias solo deciden su ubicación. */
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, min(5vw, 7vh), 3.5rem);
+  line-height: 1;
+  text-align: center;
+  text-shadow:
+    0.15rem 0.15rem 0 var(--color-secundario),
+    0 0 0.5rem rgb(90 150 255 / 80%),
+    0 0 1.25rem rgb(22 76 168 / 75%),
+    0 0.4rem 0.8rem rgb(0 0 0 / 50%);
 }
 
 /* Los medios conservan su proporción y no exceden el contenedor disponible. */
@@ -159,7 +218,7 @@ button {
   display: inline-block;
   min-height: 2.75rem;
   padding: 0.8rem var(--espacio-md);
-  border: 2px solid var(--color-texto);
+  border: 2px solid transparent;
   border-radius: var(--radio-borde);
   color: var(--color-texto);
   background-color: var(--color-primario);
@@ -227,15 +286,14 @@ dialog::backdrop {
   background-color: rgb(0 0 0 / 65%);
 }
 
-/* Efectos breves para comunicar que una acción responde al usuario. */
+/* Al pasar el puntero, los controles solo se aclaran: no se mueven. Las
+   únicas animaciones de movimiento son las de entrada al cargar la página. */
 button,
 nav a,
 .boton-principal,
 .boton-icono,
 .animacion-interactiva {
-  transition:
-    filter var(--duracion-transicion) ease,
-    transform var(--duracion-transicion) ease;
+  transition: filter var(--duracion-transicion) ease;
 }
 
 @media (hover: hover) {
@@ -245,16 +303,7 @@ nav a,
   .boton-icono:hover,
   .animacion-interactiva:hover {
     filter: brightness(1.15);
-    transform: translateY(-2px);
   }
-}
-
-button:active,
-nav a:active,
-.boton-principal:active,
-.boton-icono:active,
-.animacion-interactiva:active {
-  transform: translateY(1px);
 }
 
 button:disabled {
@@ -279,4 +328,12 @@ button:disabled {
     animation: none !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* En el encabezado el botón baja a 2.5rem para dejar aire hasta los bordes
+   de la franja; con menos relleno el icono sigue midiendo 32px. */
+body > header .boton-icono {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.125rem;
 }

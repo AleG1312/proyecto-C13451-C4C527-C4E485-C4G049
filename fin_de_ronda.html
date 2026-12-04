@@ -17,61 +17,49 @@
                 width="32"
                 height="32" />
         </a>
-
-        <a class="configuracion" href="configuracion_sala.html" aria-label="Configuración de la sala">
-            <img src="assets/icono-configuracion.svg"
-                alt="Configuración de la sala"
-                width="32"
-                height="32" />
-        </a>
     </header>
 
     <main>
+        <div class="contenido">
         <h1 class="titulo">Fin de ronda</h1>
 
-        <div class="contenido">
         <fieldset class="resumen">
-            <legend class="resumen__titulo">Resumen de ronda</legend>
+            <legend class="resumen__titulo" id="titulo-resumen">Resumen de ronda</legend>
 
             <div class="resumen__contenido">
             <div class="jugadores">
                 <!-- Jugador 1 (arriba a la izquierda, puntaje a la derecha) -->
                 <article class="jugador jugador--primero">
                     <div class="jugador__tarjeta">
-                        <h2 class="jugador__nombre">Jugador 1</h2>
-                        <img src="assets/placeholder-imagen.svg"
-                            alt="Imagen del jugador 1"
+                        <h2 class="jugador__nombre" id="nombre-corredor">Jugador 1</h2>
+                        <img src="assets/players/juan_santamaria_der_0.png"
+                            alt="Imagen de Chonetico"
                             width="40"
                             height="40" />
-                        <p><span class="visualmente-oculto">Rol: </span>Corredor</p>
                     </div>
-                    <p class="puntaje"><span class="visualmente-oculto">Rondas ganadas: </span>1</p>
+                    <p class="puntaje"><span class="visualmente-oculto">Rondas ganadas: </span><span id="puntaje-corredor">0</span></p>
                 </article>
 
                 <!-- Jugador 2 (abajo a la derecha, puntaje a la izquierda) -->
                 <article class="jugador jugador--segundo">
                     <div class="jugador__tarjeta">
-                        <h2 class="jugador__nombre">Jugador 2</h2>
-                        <img src="assets/placeholder-imagen.svg"
-                            alt="Imagen del jugador 2"
+                        <h2 class="jugador__nombre" id="nombre-atrapador">Jugador 2</h2>
+                        <img src="assets/players/filibustero_der_0.png"
+                            alt="Imagen del Filibustero"
                             width="40"
                             height="40" />
-                        <p><span class="visualmente-oculto">Rol: </span>Atrapador</p>
                     </div>
-                    <p class="puntaje"><span class="visualmente-oculto">Rondas ganadas: </span>0</p>
+                    <p class="puntaje"><span class="visualmente-oculto">Rondas ganadas: </span><span id="puntaje-atrapador">0</span></p>
                 </article>
             </div>
 
-            <p class="ganador"><strong>Ganador de la ronda:</strong> Jugador 1</p>
-            </div>
+            <p class="ganador"><strong id="etiqueta-ganador">Ganador de la ronda:</strong> <strong id="ganador-ronda">Pendiente</strong></p>            </div>
         </fieldset>
 
-        <!-- nav usado dentro de main por el estilo de menú de videojuego-->
-        <nav>
-            <ul>
-                <li><a href="game.html">Siguiente ronda</a></li>
-            </ul>
-        </nav>
+        <!-- Cuenta hasta la siguiente ronda; al cambiar la fase del servidor
+             la página redirige sola a game.html. -->
+        <p class="cuenta-regresiva">Siguiente ronda en
+            <strong id="cuenta-regresiva">5</strong>&nbsp;s</p>
         </div>
     </main>
 
@@ -80,6 +68,9 @@
             Proyecto del curso <abbr title="Desarrollo de Aplicaciones Web">CI-0137</abbr>,
             <abbr title="Universidad de Costa Rica">UCR</abbr>.</small></p>
     </footer>
+    <!-- Socket.IO lo sirve el propio servidor; luego, el estado de la sala. -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="js/finDeRonda.js"></script>
 </body>
 
 </html>

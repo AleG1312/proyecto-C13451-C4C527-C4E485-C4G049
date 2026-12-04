@@ -12,27 +12,15 @@ body > main {
   flex-direction: column;
 }
 
-/* Título principal grande con sombra roja, como el de la pantalla de inicio. */
-body > main > h1 {
-  margin-block: 0;
-  color: var(--color-texto);
-  font-size: clamp(2.25rem, 6vw, 4rem);
-  line-height: 1;
-  text-align: center;
-  text-shadow:
-    0.2rem 0.2rem 0 var(--color-primario),
-    0 0.5rem 1rem rgb(0 0 0 / 55%);
-}
+/* El título principal toma tamaño y sombra del h1 común (css/common.css). */
 
-/* Los accesos superiores (salir y configuración) replican los de
-   fin_de_ronda.html: la imagen interior es el botón circular (borde,
-   fondo y sombra propios) y el enlace solo aporta la transición de
-   interacción. */
-.volver img,
-.configuracion img {
-  width: 3rem;
-  height: 3rem;
-  padding: 0.35rem;
+/* El botón de salir replica el de fin_de_ronda.html: la imagen interior
+   es el botón circular (borde, fondo y sombra propios) y el enlace solo
+   aporta la transición de interacción. */
+.volver img {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.125rem;
   border: 2px solid var(--color-secundario);
   border-radius: 50%;
   object-fit: contain;
@@ -40,27 +28,17 @@ body > main > h1 {
   box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 35%);
 }
 
-.volver,
-.configuracion {
+.volver {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition:
-    filter var(--duracion-transicion) ease,
-    transform var(--duracion-transicion) ease;
+  transition: filter var(--duracion-transicion) ease;
 }
 
 @media (hover: hover) {
-  .volver:hover,
-  .configuracion:hover {
+  .volver:hover {
     filter: brightness(1.15);
-    transform: translateY(-2px);
   }
-}
-
-.volver:active,
-.configuracion:active {
-  transform: translateY(1px);
 }
 
 /* Área del juego: la caja del canvas queda justo debajo del menú, seguida de
@@ -82,15 +60,18 @@ body > footer p {
   margin-block: 0;
 }
 
-/* Caja del canvas: fieldset con ancho adaptable hasta 960px (60rem) y
-   proporción fija 16:9, equivalente a 960x540, así se ajusta a pantallas más
-   pequeñas sin deformarse. */
+/* Caja del canvas: fieldset con ancho adaptable hasta 960px (60rem).
+   El espacio entre el borde y el mapa es el mismo en los cuatro lados: arriba
+   lo deja la mitad de la leyenda que cae dentro de la caja (su alto es
+   1.25rem de letra por 1.5 de interlineado, menos el grosor del borde), y
+   el relleno lo repite a los lados y abajo. */
 .canvas-contenedor {
+  --canvas-margen: calc(1.25rem * 1.5 / 2 - 1px);
+
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
   margin: 0;
-  padding: 0;
+  padding: 0 var(--canvas-margen) var(--canvas-margen);
   border: 2px solid var(--color-secundario);
   border-radius: var(--radio-borde);
   background-color: rgb(13 31 66 / 92%);
@@ -108,11 +89,15 @@ body > footer p {
   font-weight: 700;
 }
 
-/* El canvas llena toda la caja, así la relación 960x540 se mantiene. */
+/* El canvas ocupa todo el ancho libre con proporción fija 16:9, equivalente
+   a 960x540, así se ajusta a pantallas más pequeñas sin deformarse. Sus
+   esquinas quedan rectas para no recortar los bloques de las esquinas del
+   mapa; el redondeo lo pone la caja que lo rodea. */
 .canvas-contenedor canvas {
+  display: block;
   width: 100%;
-  height: 100%;
-  border-radius: var(--radio-borde);
+  height: auto;
+  aspect-ratio: 16 / 9;
 }
 
 /* Temporizador superpuesto dentro de la caja del canvas, arriba a la
@@ -120,8 +105,8 @@ body > footer p {
 .temporizador {
   position: absolute;
   z-index: 1;
-  top: var(--espacio-xs);
-  left: var(--espacio-sm);
+  top: calc(var(--canvas-margen) + var(--espacio-xs));
+  left: calc(var(--canvas-margen) + var(--espacio-sm));
   display: flex;
   align-items: center;
   gap: var(--espacio-xs);
@@ -135,6 +120,49 @@ body > footer p {
 .temporizador img {
   width: clamp(1rem, 3vw, 1.5rem);
   height: clamp(1rem, 3vw, 1.5rem);
+}
+
+/* Aviso centrado sobre el canvas mientras la sala espera a un jugador
+   desconectado ("Esperando a X"); el servidor es quien pone la pausa. */
+.aviso-espera {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  padding: 0.5rem var(--espacio-md);
+  border: 2px solid var(--color-texto);
+  border-radius: var(--radio-borde);
+  background-color: rgb(7 21 47 / 85%);
+  font-size: clamp(1rem, 3vw, 1.5rem);
+  font-weight: 700;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.aviso-espera[hidden] {
+  display: none;
+}
+
+/* Realimentación de errores: la barra de una habilidad en recarga se
+   sacude y suena un "bzz", así que el aviso no depende del color. El
+   bloque prefers-reduced-motion de common.css apaga la sacudida. */
+.jugador__barra--sacudida {
+  animation: sacudir-barra 300ms ease-in-out;
+}
+
+@keyframes sacudir-barra {
+  25% {
+    transform: translateX(-0.4rem);
+  }
+
+  50% {
+    transform: translateX(0.4rem);
+  }
+
+  75% {
+    transform: translateX(-0.2rem);
+  }
 }
 
 /* Zona de jugadores abajo: un jugador a la izquierda y otro a la derecha,
@@ -164,7 +192,7 @@ body > footer p {
 }
 
 /* Texto disponible para lectores de pantalla pero oculto en pantalla, para
-   conservar el significado ("Rondas ganadas", "Vida", "Recarga...") sin
+   conservar el significado ("Rondas ganadas", "Recarga...") sin
    ocupar espacio en la tarjeta compacta. */
 .visualmente-oculto {
   position: absolute;
@@ -213,8 +241,8 @@ body > footer p {
   min-width: 0;
 }
 
-/* Fila de barra: el ícono (o la etiqueta oculta) a un lado y la barra
-   creciendo hasta ocupar todo el ancho de la tarjeta. */
+/* Fila de barra: el ícono a un lado y la barra creciendo hasta ocupar
+   todo el ancho de la tarjeta. */
 .jugador__barra {
   display: flex;
   align-items: center;
@@ -233,20 +261,53 @@ body > footer p {
   height: auto;
 }
 
-.jugador__barra meter,
 .jugador__barra progress {
   flex: 1;
   width: 100%;
   min-width: 0;
 }
 
-.jugador__rol {
+/* Nombre del jugador como título; el personaje debajo, más discreto. Un
+   nombre largo se corta con puntos suspensivos en vez de romper la tarjeta. */
+.jugador__nombre {
   margin: 0;
+  overflow: hidden;
   font-size: 1.17rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jugador__personaje {
+  opacity: 0.8;
 }
 
 .jugador p {
   margin: 0;
+}
+
+/* Cuadro pequeño que se superpone al juego mientras la ronda está pausada. */
+.modal-pausa {
+  width: min(90%, 24rem);
+  padding: var(--espacio-lg);
+  border: 2px solid var(--color-texto);
+  border-radius: var(--radio-borde);
+  color: var(--color-texto);
+  background-color: var(--color-superficie);
+}
+
+.modal-pausa__titulo {
+  margin-top: 0;
+  text-align: center;
+}
+
+.modal-pausa__opciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-sm);
+}
+
+.modal-pausa__opcion {
+  width: 100%;
 }
 
 /* Jugador 2 queda abajo a la derecha, con la imagen al lado contrario para
@@ -254,6 +315,55 @@ body > footer p {
 .jugador--derecha {
   flex-direction: row-reverse;
   text-align: right;
+}
+
+/* En computadora la partida ocupa exactamente la ventana: el área del juego
+   toma el alto que dejan el título y las tarjetas, y el canvas (16:9) se
+   ajusta a ese alto (--alto-area, que mide js/interfaz/anchoJugadores.js),
+   así nunca hay que desplazarse para ver el mapa completo. */
+@media (width > 48rem) {
+  body > main {
+    gap: var(--espacio-xs);
+    padding-block: var(--espacio-xs);
+  }
+
+  .area-juego {
+    display: flex;
+    flex: 1 1 0;
+    justify-content: center;
+    width: 100%;
+    min-height: 0;
+  }
+
+  /* Ancho = (alto libre menos leyenda, relleno inferior y bordes) por 16/9,
+     más el relleno y los bordes laterales; nunca más de 60rem ni del ancho
+     disponible. */
+  .canvas-contenedor {
+    width: min(
+      100%,
+      60rem,
+      calc((var(--alto-area, 100vh) - 2.9rem) * 16 / 9 + 2.15rem)
+    );
+    height: fit-content;
+    margin-block: auto;
+  }
+
+  /* Las tarjetas nunca pasan del ancho de la caja del mapa; el ancho lo
+     copia js/interfaz/anchoJugadores.js en --ancho-mapa. */
+  .jugadores {
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+    width: min(100%, 60rem, var(--ancho-mapa, 60rem));
+    padding-block: 0;
+  }
+
+  /* Se reparten la línea a partes iguales aunque el mapa quede angosto; un
+     nombre largo se corta con puntos suspensivos. */
+  .jugador {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-block: var(--espacio-xs);
+  }
 }
 
 /* En pantallas estrechas (tableta o menos), las tarjetas de los jugadores se
@@ -277,16 +387,6 @@ body > footer p {
 /* En pantallas muy estrechas (móvil, p. ej. Safari en iPhone), los accesos
    superiores y la imagen del jugador se reducen para no tapar el contenido. */
 @media (width <= 24rem) {
-  .volver img,
-  .configuracion img {
-    width: 2.5rem;
-    height: 2.5rem;
-  }
-
-  body > main > h1 {
-    font-size: 2rem;
-  }
-
   .jugador__figura img {
     width: 3rem;
     height: 3rem;

@@ -27,12 +27,12 @@ main > h1 {
   list-style: none;
 }
 
-/* Tarjeta: foto a la izquierda; nombre y rol a la derecha. */
+/* Tarjeta: foto arriba; nombre y rol debajo, todo centrado. */
 .integrante {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: var(--espacio-md);
-  align-items: center;
+  justify-items: center;
+  row-gap: var(--espacio-xs);
+  text-align: center;
   padding: var(--espacio-sm) var(--espacio-md);
   border: 2px solid var(--color-secundario);
   border-radius: var(--radio-borde);
@@ -55,7 +55,6 @@ main > h1 {
 
 /* Foto en un medallón en sepia que recupera el color al pasar el puntero. */
 .integrante__foto {
-  grid-row: span 2;
   box-sizing: content-box;
   width: var(--creditos-tamano-foto);
   height: var(--creditos-tamano-foto);
@@ -64,26 +63,21 @@ main > h1 {
   border-radius: 50%;
   background-color: var(--color-fondo);
   filter: sepia(80%);
-  transition:
-    filter var(--duracion-transicion) ease,
-    transform var(--duracion-transicion) ease;
+  transition: filter var(--duracion-transicion) ease;
 }
 
 @media (hover: hover) {
   .integrante:hover .integrante__foto {
     filter: none;
-    transform: scale(1.08) rotate(-4deg);
   }
 }
 
 .integrante__nombre {
-  align-self: end;
   margin: 0;
   font-size: 1.25rem;
 }
 
 .integrante__rol {
-  align-self: start;
   margin: 0;
 }
 
@@ -96,11 +90,6 @@ main > h1 {
 dialog {
   color-scheme: dark;
   text-align: start;
-  animation: creditos-dialogo-abrir var(--creditos-duracion-entrada) ease-out;
-}
-
-dialog::backdrop {
-  animation: creditos-desvanecer var(--creditos-duracion-entrada) ease-out;
 }
 
 dialog h2 {
@@ -108,11 +97,15 @@ dialog h2 {
 }
 
 /* Filas separadas por una línea y con el contenido centrado. */
-dialog th,
 dialog td {
   padding: var(--espacio-sm) var(--espacio-xs);
   border-bottom: 1px solid var(--color-secundario);
   text-align: center;
+}
+
+/* Línea sobre la primera fila, en lugar del encabezado que se quitó. */
+dialog tr:first-child td {
+  border-top: 1px solid var(--color-secundario);
 }
 
 /* Cada recurso: imágenes arriba y descripción debajo. */
@@ -139,7 +132,6 @@ dialog td {
   border: 2px solid var(--color-texto);
   border-radius: var(--radio-borde);
   image-rendering: auto;
-  transition: transform var(--duracion-transicion) ease;
 }
 
 /* Íconos en una tira centrada que pasa a varias líneas si no cabe. */
@@ -150,19 +142,13 @@ dialog td {
   justify-content: center;
 }
 
-/* La imagen crece un poco al pasar el puntero o al enfocarla con teclado. */
-.recurso a:hover img,
-.recurso a:focus-visible img {
-  transform: scale(1.04);
-}
-
 /* Botón "Cerrar" a la derecha, debajo de la tabla. */
 .recursos-utilizados__cerrar {
   display: block;
   margin: var(--espacio-md) 0 0 auto;
 }
 
-/* Animaciones de entrada; common.css las apaga con movimiento reducido. */
+/* Animación de entrada; common.css la apaga con movimiento reducido. */
 @keyframes creditos-aparecer {
   from {
     opacity: 0;
@@ -170,16 +156,19 @@ dialog td {
   }
 }
 
-@keyframes creditos-dialogo-abrir {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
+/* En computadora la página cabe completa: título, tarjetas y botón se
+   centran en la ventana y los cuatro integrantes van en una sola fila. */
+@media (width > 48rem) {
+  body > main {
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
   }
-}
 
-@keyframes creditos-desvanecer {
-  from {
-    opacity: 0;
+  .integrantes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: none;
+    margin-block: var(--espacio-lg);
   }
 }
 
@@ -190,7 +179,6 @@ dialog td {
   }
 
   .integrante {
-    column-gap: var(--espacio-sm);
     padding-inline: var(--espacio-sm);
   }
 

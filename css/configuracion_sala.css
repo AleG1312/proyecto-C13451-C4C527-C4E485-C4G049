@@ -6,9 +6,9 @@
    fondo y sombra propios) y el enlace solo aporta la transición de
    interacción. */
 .configuracion-encabezado__volver img {
-  width: 3rem;
-  height: 3rem;
-  padding: 0.35rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.125rem;
   border: 2px solid var(--color-secundario);
   border-radius: 50%;
   object-fit: contain;
@@ -20,47 +20,40 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition:
-    filter var(--duracion-transicion) ease,
-    transform var(--duracion-transicion) ease;
+  transition: filter var(--duracion-transicion) ease;
 }
 
 @media (hover: hover) {
   .configuracion-encabezado__volver:hover {
     filter: brightness(1.15);
-    transform: translateY(-2px);
   }
-}
-
-.configuracion-encabezado__volver:active {
-  transform: translateY(1px);
 }
 
 .configuracion {
   display: grid;
   gap: var(--espacio-md);
-  align-content: center;
+  align-content: safe center;
 }
 
-.configuracion__titulo {
-  margin: 0;
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  line-height: 1;
-  text-align: center;
-  text-shadow:
-    0.15rem 0.15rem 0 var(--color-primario),
-    0 0.4rem 0.8rem rgb(0 0 0 / 50%);
-}
+/* .configuracion__titulo toma tamaño y sombra del h1 común (css/common.css). */
 
 /* El formulario replica las dos columnas del wireframe: mapa y opciones. */
 .formulario-sala {
   display: grid;
   grid-template-areas:
     "mapa opciones"
-    "crear opciones";
+    "crear .";
   grid-template-columns: minmax(18rem, 1.15fr) minmax(17rem, 0.85fr);
   gap: var(--espacio-md) clamp(2rem, 6vw, 6rem);
   align-items: start;
+}
+
+/* El error del servidor ocupa la celda libre junto al botón de crear. */
+.formulario-sala__error {
+  align-self: center;
+  margin: 0;
+  color: #ffb3b5;
+  font-weight: 700;
 }
 
 /* Las cajas se mantienen como fieldset en bloque para que la leyenda
@@ -73,6 +66,7 @@
   border-radius: var(--radio-borde);
   background-color: rgb(13 31 66 / 92%);
   box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 40%);
+  animation: configuracion-aparecer 400ms ease-out both;
 }
 
 .selector-mapa {
@@ -100,14 +94,17 @@
   align-items: center;
 }
 
+/* En computadora el alto de la ventana también limita la imagen, para que
+   todo el formulario quepa sin desplazar. */
 .selector-mapa__imagen {
   width: 100%;
+  max-width: 45dvh;
+  justify-self: center;
   aspect-ratio: 1;
-  border: 0.25rem solid var(--color-texto);
+  border: 2px solid var(--color-secundario);
   border-radius: var(--radio-borde);
   object-fit: cover;
   box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 45%);
-  animation: mapa-resplandor 2.5s ease-in-out infinite alternate;
 }
 
 /* Los botones de cambio de mapa conservan el aspecto estándar de
@@ -125,9 +122,13 @@
   border-radius: 50%;
 }
 
-/* Las opciones mantienen etiquetas visibles y controles de ancho uniforme. */
+/* Las opciones mantienen etiquetas visibles y controles de ancho uniforme.
+   Ocupan solo la fila del mapa y quedan centradas verticalmente respecto a
+   su caja. */
 .opciones-sala {
   grid-area: opciones;
+  align-self: center;
+  animation-delay: 150ms;
 }
 
 .opciones-sala__contenido {
@@ -160,16 +161,15 @@
   justify-self: center;
   border-color: transparent;
   font-size: 1.15rem;
+  animation: configuracion-aparecer 400ms ease-out 300ms backwards;
 }
 
-/* Efecto temático de la vista previa; common.css lo quita si se reduce movimiento. */
-@keyframes mapa-resplandor {
+/* Al cargar, las cajas y el botón entran una tras otra, como en reglas y
+   créditos; common.css lo quita si se reduce movimiento. */
+@keyframes configuracion-aparecer {
   from {
-    box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 45%);
-  }
-
-  to {
-    box-shadow: 0 0.75rem 1.5rem rgb(22 76 168 / 75%);
+    opacity: 0;
+    transform: translateY(1rem);
   }
 }
 
@@ -191,11 +191,6 @@
 }
 
 @media (width <= 30rem) {
-  .configuracion-encabezado__volver img {
-    width: 2.5rem;
-    height: 2.5rem;
-  }
-
   .selector-mapa__contenido {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

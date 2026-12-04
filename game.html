@@ -17,27 +17,12 @@
                 width="32"
                 height="32" />
         </a>
-
-        <a class="configuracion" href="configuracion_sala.html">
-            <img src="assets/icono-configuracion.svg"
-                alt="Configuración de la sala"
-                width="32"
-                height="32" />
-        </a>
     </header>
 
     <main>
         <h1>Partida</h1>
 
-        <!-- Temporal hasta implementar funcionalidad real -->
-        <nav>
-            <ul>
-                <li><a href="./fin_de_ronda.html">Fin de ronda</a></li>
-                <li><a href="./fin_de_partida.html">Fin de partida</a></li>
-            </ul>
-        </nav>
-
-        <section class="area-juego">
+        <div class="area-juego">
             <!-- Caja del canvas: fieldset con proporción adaptable de 960x540.
                  La leyenda "Ronda 1 de 3" interrumpe el borde superior, como
                  el resumen de fin de ronda. El temporizador se superpone
@@ -51,40 +36,36 @@
                         alt="Tiempo restante"
                         width="24"
                         height="24" />
-                    <time datetime="PT3M">3:00</time> min
+                    <time datetime="PT60S">1:00</time>
                 </p>
 
                 <canvas id="juego" width="960" height="540">
                     Tu navegador no soporta el elemento canvas, necesario para mostrar el juego.
                 </canvas>
+
+                <!-- Aviso mientras la sala espera a un jugador desconectado. -->
+                <p class="aviso-espera" id="aviso-espera" role="status" hidden="hidden"></p>
             </fieldset>
-        </section>
+        </div>
 
         <!-- Jugadores abajo: uno a la izquierda y otro a la derecha, en la
              misma línea horizontal. -->
-        <section class="jugadores">
+        <div class="jugadores">
             <!-- Jugador 1 (abajo a la izquierda) -->
             <article class="jugador jugador--izquierda">
                 <div class="jugador__figura">
-                    <img src="assets/icono-usuario.svg"
+                    <img src="assets/players/juan_santamaria_der_0.png"
                         alt="Imagen de Chonetico"
                         width="40"
                         height="40" />
                     <p class="jugador__rondas">
-                        <span class="visualmente-oculto">Rondas ganadas: </span>0
+                        <span class="visualmente-oculto">Rondas ganadas: </span><span id="puntaje-juego-corredor">0</span>
                     </p>
                 </div>
 
                 <div class="jugador__datos">
-                    <h2 class="jugador__rol">Corredor</h2>
-                    <p>#0001 Chonetico</p>
-
-                    <p class="jugador__barra">
-                        <label for="vida-j1">
-                            <span class="visualmente-oculto">Vida:</span>
-                        </label>
-                        <meter id="vida-j1" min="0" max="100" value="100">100%</meter>
-                    </p>
+                    <h2 class="jugador__nombre" id="nombre-juego-corredor">Jugador 1</h2>
+                    <p class="jugador__personaje">Chonetico</p>
 
                     <p class="jugador__barra">
                         <label for="dash-j1">
@@ -102,25 +83,18 @@
             <!-- Jugador 2 (abajo a la derecha) -->
             <article class="jugador jugador--derecha">
                 <div class="jugador__figura">
-                    <img src="assets/icono-usuario.svg"
-                        alt="Imagen de Filibustero"
+                    <img src="assets/players/filibustero_der_0.png"
+                        alt="Imagen del Filibustero"
                         width="40"
                         height="40" />
                     <p class="jugador__rondas">
-                        <span class="visualmente-oculto">Rondas ganadas: </span>0
+                        <span class="visualmente-oculto">Rondas ganadas: </span><span id="puntaje-juego-atrapador">0</span>
                     </p>
                 </div>
 
                 <div class="jugador__datos">
-                    <h2 class="jugador__rol">Atrapador</h2>
-                    <p>#0002 Filibustero</p>
-
-                    <p class="jugador__barra">
-                        <label for="vida-j2">
-                            <span class="visualmente-oculto">Vida:</span>
-                        </label>
-                        <meter id="vida-j2" min="0" max="100" value="100">100%</meter>
-                    </p>
+                    <h2 class="jugador__nombre" id="nombre-juego-atrapador">Jugador 2</h2>
+                    <p class="jugador__personaje">Filibustero</p>
 
                     <p class="jugador__barra">
                         <label for="arma-j2">
@@ -134,14 +108,28 @@
                     </p>
                 </div>
             </article>
-        </section>
+        </div>
     </main>
+
+    <!-- Menú local: no pausa al otro jugador porque no se avisa al servidor. -->
+    <dialog class="modal-pausa" id="modal-pausa" aria-labelledby="modal-pausa-titulo">
+        <h2 class="modal-pausa__titulo" id="modal-pausa-titulo">Menú</h2>
+        <div class="modal-pausa__opciones">
+            <button class="boton-principal modal-pausa__opcion"
+                type="button" data-accion="reanudar">Reanudar partida</button>
+            <button class="boton-principal modal-pausa__opcion"
+                type="button" data-accion="abandonar">Abandonar partida</button>
+        </div>
+    </dialog>
 
     <footer>
         <p><small>© <time datetime="2026">2026</time> National Campaign.
             Proyecto del curso <abbr title="Desarrollo de Aplicaciones Web">CI-0137</abbr>,
             <abbr title="Universidad de Costa Rica">UCR</abbr>.</small></p>
     </footer>
+    <!-- Socket.IO lo sirve el propio servidor; luego, la partida en vivo. -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="js/main.js"></script>
 </body>
 
 </html>
