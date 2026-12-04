@@ -42,15 +42,7 @@
   align-content: center;
 }
 
-.configuracion__titulo {
-  margin: 0;
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  line-height: 1;
-  text-align: center;
-  text-shadow:
-    0.15rem 0.15rem 0 var(--color-primario),
-    0 0.4rem 0.8rem rgb(0 0 0 / 50%);
-}
+/* .configuracion__titulo toma tamaño y sombra del h1 común (css/common.css). */
 
 /* El formulario replica las dos columnas del wireframe: mapa y opciones. */
 .formulario-sala {
@@ -81,6 +73,7 @@
   border-radius: var(--radio-borde);
   background-color: rgb(13 31 66 / 92%);
   box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 40%);
+  animation: configuracion-aparecer 400ms ease-out both;
 }
 
 .selector-mapa {
@@ -139,6 +132,7 @@
 .opciones-sala {
   grid-area: opciones;
   align-self: center;
+  animation-delay: 150ms;
 }
 
 .opciones-sala__contenido {
@@ -171,6 +165,19 @@
   justify-self: center;
   border-color: transparent;
   font-size: 1.15rem;
+
+  /* "backwards" y no "both": al terminar, la animación suelta el transform
+     y el efecto al pasar el puntero sigue funcionando. */
+  animation: configuracion-aparecer 400ms ease-out 300ms backwards;
+}
+
+/* Al cargar, las cajas y el botón entran una tras otra, como en reglas y
+   créditos; common.css lo quita si se reduce movimiento. */
+@keyframes configuracion-aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
 }
 
 /* Efecto temático de la vista previa; common.css lo quita si se reduce movimiento. */
