@@ -43,14 +43,29 @@ function leerJson(almacen, clave) {
   }
 }
 
+/** Nombre con el que juega quien no escribió uno. */
+export const NOMBRE_INVITADO = "Invitado";
+
 /** @returns {string} Nombre guardado, o cadena vacía si no hay. */
-export function obtenerNombre() {
+export function obtenerNombreGuardado() {
   return localStorage.getItem(CLAVE_NOMBRE) ?? "";
 }
 
-/** @param {string} nombre */
+/** @returns {string} Nombre guardado, o "Invitado" si no hay. */
+export function obtenerNombre() {
+  return obtenerNombreGuardado() || NOMBRE_INVITADO;
+}
+
+/**
+ * Guarda el nombre; uno vacío lo borra y el jugador vuelve a ser "Invitado".
+ * @param {string} nombre
+ */
 export function guardarNombre(nombre) {
-  localStorage.setItem(CLAVE_NOMBRE, nombre);
+  if (nombre === "") {
+    localStorage.removeItem(CLAVE_NOMBRE);
+  } else {
+    localStorage.setItem(CLAVE_NOMBRE, nombre);
+  }
 }
 
 /** @returns {ResultadoGuardado[]} Partidas guardadas, la más reciente primero. */

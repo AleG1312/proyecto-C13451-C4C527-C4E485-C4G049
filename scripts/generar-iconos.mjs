@@ -21,24 +21,24 @@ export const TAMANO = 16;
 // los iconos del juego.
 export const PALETA = {
   ".": null, // transparente
-  W: "#ffffff", // blanco: --color-texto
-  R: "#d71920", // rojo: --color-primario
-  K: "#07152f", // azul marino: --color-fondo
+  "W": "#ffffff", // blanco: --color-texto
+  "R": "#d71920", // rojo: --color-primario
+  "K": "#07152f", // azul marino: --color-fondo
   // Bota del dash
-  G: "#a8e61d", // verde lima
-  g: "#7cb518", // verde oscuro (borde superior de la bota)
-  C: "#8fd3f4", // celeste del ala
-  c: "#d2f1fc", // brillo del ala
-  S: "#5e5468", // gris violáceo (contornos)
+  "G": "#a8e61d", // verde lima
+  "g": "#7cb518", // verde oscuro (borde superior de la bota)
+  "C": "#8fd3f4", // celeste del ala
+  "c": "#d2f1fc", // brillo del ala
+  "S": "#5e5468", // gris violáceo (contornos)
   // Arma
-  M: "#9aa3ad", // metal
-  D: "#4a4f5a", // metal en sombra
-  N: "#8b5a2b", // madera de la empuñadura
-  n: "#6b4220", // madera en sombra
+  "M": "#9aa3ad", // metal
+  "D": "#4a4f5a", // metal en sombra
+  "N": "#8b5a2b", // madera de la empuñadura
+  "n": "#6b4220", // madera en sombra
   // Avatar de créditos
-  L: "#d4f7c4", // verde claro
-  X: "#000000", // negro
-  k: "#444444", // gris oscuro
+  "L": "#d4f7c4", // verde claro
+  "X": "#000000", // negro
+  "k": "#444444", // gris oscuro
 };
 
 export const ICONOS = {
@@ -224,16 +224,16 @@ export function aSvg(filas) {
       while (fin < TAMANO && fila[fin] === caracter) fin += 1;
       if (PALETA[caracter]) {
         const color = PALETA[caracter];
-        const d = trazos.get(color) ?? [];
-        d.push(`M${x} ${y}h${fin - x}v1h-${fin - x}z`);
-        trazos.set(color, d);
+        const segmentos = trazos.get(color) ?? [];
+        segmentos.push(`M${x} ${y}h${fin - x}v1h-${fin - x}z`);
+        trazos.set(color, segmentos);
       }
       x = fin;
     }
   });
 
   const paths = [...trazos]
-    .map(([color, d]) => `  <path fill="${color}" d="${d.join("")}"/>`)
+    .map(([color, segmentos]) => `  <path fill="${color}" d="${segmentos.join("")}"/>`)
     .join("\n");
 
   return `<!-- Generado por scripts/generar-iconos.mjs; edite la cuadrícula allí. -->

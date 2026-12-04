@@ -24,16 +24,7 @@
 
       <!-- El código lo asigna el servidor; se comparte para que el otro
            jugador entre desde el inicio. -->
-      <p class="lobby-encabezado__codigo">Código: <strong>----</strong></p>
-
-      <!-- Solo el anfitrión puede cambiar la configuración: sale de esta
-           sala y crea otra. -->
-      <a class="boton-icono lobby-encabezado__configuracion" href="configuracion_sala.html">
-        <img src="assets/icono-configuracion.svg"
-            alt="Cambiar la configuración (crea una sala nueva)"
-            width="32"
-            height="32" />
-      </a>
+      <p class="lobby-encabezado__codigo">Código: <strong>- - - -</strong></p>
     </header>
 
   <main class="lobby">
@@ -41,13 +32,13 @@
 
     <section class="sala" aria-label="Jugadores">
       <article class="jugador jugador--corredor">
-        <h3 class="jugador__nombre">#1: Esperando jugador…</h3>
+        <h2 class="jugador__nombre">Esperando jugador…</h2>
         <img src="assets/players/juan_santamaria_der_0.png"
-            alt="Corredor"
+            alt="Chonetico"
             class="jugador__avatar"
             width="48"
             height="48" />
-        <p class="jugador__rol">Corredor: Juan Santamaría</p>
+        <p class="jugador__rol">Chonetico</p>
         <p class="jugador__estado">Libre</p>
       </article>
 
@@ -58,13 +49,13 @@
           height="96" />
 
       <article class="jugador jugador--atrapador">
-        <h3 class="jugador__nombre">#2: Esperando jugador…</h3>
+        <h2 class="jugador__nombre">Esperando jugador…</h2>
         <img src="assets/players/filibustero_der_0.png"
-            alt="Atrapador"
+            alt="William Walker"
             class="jugador__avatar"
             width="48"
             height="48" />
-        <p class="jugador__rol">Atrapador: William Walker</p>
+        <p class="jugador__rol">William Walker</p>
         <p class="jugador__estado">Libre</p>
       </article>
     </section>
@@ -90,8 +81,8 @@
         <thead>
           <tr>
             <th scope="col">Partida</th>
-            <th scope="col">Corredor</th>
-            <th scope="col">Atrapador</th>
+            <th scope="col">Jugador 1</th>
+            <th scope="col">Jugador 2</th>
             <th scope="col">Marcador</th>
             <th scope="col">Ganador</th>
           </tr>

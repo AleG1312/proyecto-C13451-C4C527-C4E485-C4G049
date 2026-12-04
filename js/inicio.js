@@ -1,4 +1,9 @@
-import { guardarNombre, obtenerNombre } from "./estado/almacenamiento.js";
+import {
+  NOMBRE_INVITADO,
+  guardarNombre,
+  obtenerNombre,
+  obtenerNombreGuardado,
+} from "./estado/almacenamiento.js";
 import {
   EVENTOS_CLIENTE,
   EVENTOS_SERVIDOR,
@@ -7,48 +12,75 @@ import {
 } from "./red/protocolo.js";
 import { alRecibir, conectar, enviar, obtenerMensajeError } from "./red/conexion.js";
 
-const formulario = document.querySelector(".ingreso");
+const botonUsuario = document.querySelector(".usuario");
+const textoUsuario = document.querySelector(".usuario__nombre");
+const dialogoNombre = document.querySelector("#dialogo-nombre");
+const formularioNombre = document.querySelector("#formulario-nombre");
 const campoNombre = document.querySelector("#nombre");
-const campoCodigo = document.querySelector("#codigo");
-const botonUnirse = document.querySelector(".ingreso__unirse");
-const textoError = document.querySelector(".ingreso__error");
-const enlaceCrear = document.querySelector(".menu-principal__enlace--principal");
 
-if (!(formulario instanceof HTMLFormElement) ||
+const botonAbrirUnirse = document.querySelector(".menu-principal__unirse");
+const dialogoUnirse = document.querySelector("#dialogo-unirse");
+const formularioUnirse = document.querySelector("#formulario-unirse");
+const campoCodigo = document.querySelector("#codigo");
+const botonUnirse = document.querySelector(".dialogo__unirse");
+const textoError = document.querySelector(".dialogo__error");
+
+if (!(botonUsuario instanceof HTMLButtonElement) ||
+    !(textoUsuario instanceof HTMLSpanElement) ||
+    !(dialogoNombre instanceof HTMLDialogElement) ||
+    !(formularioNombre instanceof HTMLFormElement) ||
     !(campoNombre instanceof HTMLInputElement) ||
+    !(botonAbrirUnirse instanceof HTMLButtonElement) ||
+    !(dialogoUnirse instanceof HTMLDialogElement) ||
+    !(formularioUnirse instanceof HTMLFormElement) ||
     !(campoCodigo instanceof HTMLInputElement) ||
     !(botonUnirse instanceof HTMLButtonElement) ||
-    !(textoError instanceof HTMLParagraphElement) ||
-    !(enlaceCrear instanceof HTMLAnchorElement)) {
-  throw new Error("No se encontró el formulario de inicio.");
+    !(textoError instanceof HTMLParagraphElement)) {
+  throw new Error("No se encontraron los controles de la pantalla de inicio.");
 }
 
+/** @returns {string} Nombre válido con el que se juega ("Invitado" si no hay). */
+function nombreActual() {
+  return normalizarNombre(obtenerNombre()) ?? NOMBRE_INVITADO;
+}
+
+/** Muestra en el botón del avatar el nombre con el que se juega. */
+function mostrarNombre() {
+  const nombre = nombreActual();
+  textoUsuario.textContent = nombre;
+  botonUsuario.setAttribute("aria-label", `Cambiar nombre: ${nombre}`);
+}
+
+// Los botones "Cancelar" de ambos cuadros solo los cierran.
+for (const dialogo of [dialogoNombre, dialogoUnirse]) {
+  dialogo.querySelector(".dialogo__cancelar")?.addEventListener("click", () => {
+    dialogo.close();
+  });
+}
+
+botonUsuario.addEventListener("click", () => {
+  campoNombre.value = obtenerNombreGuardado();
+  dialogoNombre.showModal();
+  campoNombre.select();
+});
+
+formularioNombre.addEventListener("submit", (evento) => {
+  evento.preventDefault();
+  // Un nombre vacío o de solo espacios se borra: el jugador queda como Invitado.
+  guardarNombre(normalizarNombre(campoNombre.value) ?? "");
+  mostrarNombre();
+  dialogoNombre.close();
+});
+
 /**
- * Muestra un error debajo del formulario y enfoca el campo que lo causó.
+ * Muestra un error dentro del cuadro de unirse y enfoca el código.
  * @param {string} mensaje
- * @param {HTMLInputElement} [campo]
  */
-function mostrarError(mensaje, campo) {
+function mostrarError(mensaje) {
   textoError.textContent = mensaje;
   textoError.hidden = false;
   botonUnirse.disabled = false;
-  campo?.focus();
-}
-
-/**
- * Valida y guarda el nombre escrito.
- * @returns {string|null}
- */
-function leerNombre() {
-  const nombre = normalizarNombre(campoNombre.value);
-
-  if (nombre === null) {
-    mostrarError("Escribe tu nombre para jugar.", campoNombre);
-    return null;
-  }
-
-  guardarNombre(nombre);
-  return nombre;
+  campoCodigo.focus();
 }
 
 /** @returns {boolean} Indica si el script de Socket.IO cargó. */
@@ -59,33 +91,6 @@ function hayServidor() {
 
   mostrarError("No hay conexión con el servidor. Ábrelo con npm start.");
   return false;
-}
-
-/** @param {SubmitEvent} evento */
-function unirseASala(evento) {
-  evento.preventDefault();
-  textoError.hidden = true;
-
-  const nombre = leerNombre();
-
-  if (nombre === null) {
-    return;
-  }
-
-  const codigo = normalizarCodigo(campoCodigo.value);
-
-  if (codigo === null) {
-    mostrarError("El código tiene 4 letras o números.", campoCodigo);
-    return;
-  }
-
-  if (!hayServidor()) {
-    return;
-  }
-
-  botonUnirse.disabled = true;
-  prepararConexion();
-  enviar(EVENTOS_CLIENTE.unirse, { codigo, nombre });
 }
 
 let conexionLista = false;
@@ -101,26 +106,35 @@ function prepararConexion() {
   // La respuesta "sala" guarda la sesión y lleva a la sala de espera.
   conectar({ reanudar: false });
   alRecibir(EVENTOS_SERVIDOR.error, (error) => {
-    mostrarError(obtenerMensajeError(error), campoCodigo);
+    mostrarError(obtenerMensajeError(error));
   });
 }
 
-campoNombre.value = obtenerNombre();
-campoNombre.addEventListener("change", () => {
-  const nombre = normalizarNombre(campoNombre.value);
-
-  if (nombre !== null) {
-    guardarNombre(nombre);
-  }
+botonAbrirUnirse.addEventListener("click", () => {
+  textoError.hidden = true;
+  botonUnirse.disabled = false;
+  dialogoUnirse.showModal();
+  campoCodigo.focus();
 });
 
-// Crear sala también necesita el nombre, que la configuración lee guardado.
-enlaceCrear.addEventListener("click", (evento) => {
+formularioUnirse.addEventListener("submit", (evento) => {
+  evento.preventDefault();
   textoError.hidden = true;
 
-  if (leerNombre() === null) {
-    evento.preventDefault();
+  const codigo = normalizarCodigo(campoCodigo.value);
+
+  if (codigo === null) {
+    mostrarError("El código tiene 4 letras o números.");
+    return;
   }
+
+  if (!hayServidor()) {
+    return;
+  }
+
+  botonUnirse.disabled = true;
+  prepararConexion();
+  enviar(EVENTOS_CLIENTE.unirse, { codigo, nombre: nombreActual() });
 });
 
-formulario.addEventListener("submit", unirseASala);
+mostrarNombre();

@@ -3,7 +3,7 @@ import { obtenerSesion } from "./estado/almacenamiento.js";
 import { registrarControles } from "./entrada/controles.js";
 import { actualizarTemporizador } from "./interfaz/temporizador.js";
 import { actualizarIndicadorRonda } from "./interfaz/indicadorRonda.js";
-import { actualizarMarcador } from "./interfaz/marcador.js";
+import { actualizarMarcador, mostrarNombres } from "./interfaz/marcador.js";
 import { crearRenderizadorPartida } from "./interfaz/renderizarPartida.js";
 import { configurarMenuPausa } from "./interfaz/menuPausa.js";
 import { iniciarBucleDibujo } from "./juego/cicloJuego.js";
@@ -48,6 +48,7 @@ function aplicarInstantanea(instantanea) {
   }
 
   actualizarIndicadorRonda(estadoPartida);
+  mostrarNombres(estadoPartida);
   actualizarMarcador(estadoPartida);
   actualizarTemporizador(estadoPartida);
   actualizarIndicadoresHabilidades(
@@ -112,6 +113,7 @@ async function iniciarJuego() {
 
   prepararSonidos();
   actualizarIndicadorRonda(estadoPartida);
+  mostrarNombres(estadoPartida);
   actualizarMarcador(estadoPartida);
   actualizarTemporizador(estadoPartida);
 
