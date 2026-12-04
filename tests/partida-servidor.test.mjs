@@ -1,7 +1,74 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { CONTROLES } from "../js/entrada/controles.js";
 import { crearEstadoPartida } from "../js/estado/estadoPartida.js";
-import { crearInstantanea } from "../servidor/partida.js";
+import { EVENTOS_CLIENTE, FASES } from "../js/red/protocolo.js";
+import {
+  crearGestorPartidas,
+  crearInstantanea,
+} from "../servidor/partida.js";
+
+function crearEscenario() {
+  const sala = {
+    codigo: "ABCD",
+    fase: FASES.jugando,
+    configuracion: { totalRondas: 3, duracionSegundos: 60 },
+    jugadores: [
+      {
+        id: "jugador-corredor",
+        nombre: "Ana",
+        rol: "corredor",
+        conectado: true,
+        idSocket: "socket-corredor",
+      },
+      {
+        id: "jugador-atrapador",
+        nombre: "Beto",
+        rol: "atrapador",
+        conectado: true,
+        idSocket: "socket-atrapador",
+      },
+    ],
+    partida: null,
+  };
+  const servicios = {
+    obtenerSala: (codigo) => codigo === sala.codigo ? sala : undefined,
+    estaPausada: () => false,
+    cambiarFase: () => {},
+    registrarResultado: () => {},
+  };
+  const gestor = crearGestorPartidas(
+    { to: () => ({ emit: () => {} }) },
+    servicios,
+    {
+      ahora: () => 0,
+      setInterval: () => 1,
+      clearInterval: () => {},
+      clearTimeout: () => {},
+    },
+  );
+  gestor.alIniciar(sala);
+
+  function crearSocket(rol) {
+    const jugador = sala.jugadores.find((otro) => otro.rol === rol);
+    const manejadores = new Map();
+    const emisiones = [];
+    const socket = {
+      id: jugador.idSocket,
+      data: { codigo: sala.codigo, idJugador: jugador.id },
+      on: (evento, manejar) => manejadores.set(evento, manejar),
+      emit: (evento, datos) => emisiones.push({ evento, datos }),
+    };
+    gestor.atender(socket);
+    return {
+      jugador,
+      emisiones,
+      actuar: (accion) => manejadores.get(EVENTOS_CLIENTE.accion)(accion),
+    };
+  }
+
+  return { sala, gestor, crearSocket };
+}
 
 test("la instantanea es pequena, independiente y serializable", () => {
   const estado = crearEstadoPartida();
@@ -35,4 +102,89 @@ test("la instantanea es pequena, independiente y serializable", () => {
   instantanea.puertas[0].abierta = true;
   assert.notEqual(estado.jugadores.corredor.nombre, "Copia");
   assert.equal(puerta.abierta, false);
+});
+
+test("las acciones mantenidas agregan y eliminan una unica tecla", () => {
+  const { sala, crearSocket } = crearEscenario();
+  const corredor = crearSocket("corredor");
+  const estado = sala.partida.estado;
+  const tecla = CONTROLES.corredor.salto;
+
+  estado.tiempo.transcurridoMs = 100;
+  corredor.actuar({ tipo: "salto", activa: true });
+  assert.deepEqual([...estado.entradas.teclasPresionadas], [tecla]);
+  assert.equal(estado.entradas.saltosSolicitados.corredor, 100);
+
+  estado.tiempo.transcurridoMs = 200;
+  corredor.actuar({ tipo: "salto", activa: true });
+  assert.equal(estado.entradas.teclasPresionadas.size, 1);
+  assert.equal(estado.entradas.saltosSolicitados.corredor, 100);
+
+  corredor.actuar({ tipo: "salto", activa: false });
+  corredor.actuar({ tipo: "salto", activa: false });
+  assert.equal(estado.entradas.teclasPresionadas.size, 0);
+});
+
+test("cada rol solo puede solicitar su habilidad", () => {
+  const { sala, crearSocket } = crearEscenario();
+  const corredor = crearSocket("corredor");
+  const atrapador = crearSocket("atrapador");
+  const estado = sala.partida.estado;
+
+  corredor.actuar({ tipo: "habilidad" });
+  assert.equal(estado.entradas.dashSolicitado, true);
+  estado.entradas.dashSolicitado = false;
+  corredor.actuar({ tipo: "disparo", x: 100, y: 100 });
+  assert.equal(estado.entradas.disparoSolicitado, false);
+  assert.equal(corredor.emisiones.at(-1).datos.codigo, "JUGADA_INVALIDA");
+
+  atrapador.actuar({ tipo: "disparo", x: 100, y: 100 });
+  assert.deepEqual(estado.entradas.puntero, { x: 100, y: 100 });
+  assert.equal(estado.entradas.disparoSolicitado, true);
+  atrapador.actuar({ tipo: "habilidad" });
+  assert.equal(estado.entradas.dashSolicitado, false);
+  assert.equal(atrapador.emisiones.at(-1).datos.codigo, "JUGADA_INVALIDA");
+});
+
+test("rechaza identidades invalidas, desconectados y fases incorrectas", () => {
+  const { sala, gestor, crearSocket } = crearEscenario();
+  const corredor = crearSocket("corredor");
+  const estado = sala.partida.estado;
+
+  corredor.jugador.conectado = false;
+  corredor.actuar({ tipo: "derecha", activa: true });
+  assert.equal(corredor.emisiones.at(-1).datos.codigo, "NO_AUTORIZADO");
+  assert.equal(estado.entradas.teclasPresionadas.size, 0);
+
+  corredor.jugador.conectado = true;
+  sala.fase = FASES.finRonda;
+  corredor.actuar({ tipo: "derecha", activa: true });
+  assert.equal(corredor.emisiones.at(-1).datos.codigo, "JUGADA_INVALIDA");
+  assert.equal(estado.entradas.teclasPresionadas.size, 0);
+
+  const manejadores = new Map();
+  const emisiones = [];
+  const ajeno = {
+    id: "socket-ajeno",
+    data: { codigo: sala.codigo, idJugador: "ajeno" },
+    on: (evento, manejar) => manejadores.set(evento, manejar),
+    emit: (evento, datos) => emisiones.push({ evento, datos }),
+  };
+  gestor.atender(ajeno);
+  manejadores.get(EVENTOS_CLIENTE.accion)({ tipo: "derecha", activa: true });
+  assert.equal(emisiones.at(-1).datos.codigo, "NO_AUTORIZADO");
+});
+
+test("al desconectar limpia las entradas pendientes del jugador", () => {
+  const { sala, gestor, crearSocket } = crearEscenario();
+  const corredor = crearSocket("corredor");
+  const estado = sala.partida.estado;
+
+  corredor.actuar({ tipo: "derecha", activa: true });
+  corredor.actuar({ tipo: "habilidad" });
+  gestor.alDesconectar(sala, corredor.jugador);
+
+  assert.equal(estado.entradas.teclasPresionadas.size, 0);
+  assert.equal(estado.entradas.dashSolicitado, false);
+  assert.equal(estado.entradas.saltosSolicitados.corredor, null);
 });

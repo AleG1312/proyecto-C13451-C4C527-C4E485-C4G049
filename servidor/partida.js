@@ -81,19 +81,9 @@ export function crearGestorPartidas(io, serviciosSalas, opciones = {}) {
     ahora: opciones.ahora ?? (() => performance.now()),
   };
 
-  // Estas dependencias se usaran al implementar el ciclo y las acciones.
-  void serviciosSalas;
   void INTERVALO_EMISION_MS;
   void ESPERA_ENTRE_RONDAS_MS;
-  void DELTA_MAXIMO_MS;
-  void avanzarPartida;
   void prepararSiguienteRonda;
-  void CONTROLES;
-  void ACCIONES;
-  void EVENTOS_CLIENTE;
-  void FASES;
-  void crearError;
-  void esAccionValida;
 
   /** @param {Object} sala */
   function emitirEstado(sala) {
@@ -101,6 +91,73 @@ export function crearGestorPartidas(io, serviciosSalas, opciones = {}) {
       EVENTOS_SERVIDOR.estado,
       crearInstantanea(sala.partida.estado),
     );
+  }
+
+  /**
+   * Borra las entradas que pertenecen a un jugador desconectado.
+   * @param {import("../js/estado/tipos.js").EstadoPartida} estado
+   * @param {"corredor"|"atrapador"} rol
+   */
+  function limpiarEntradasJugador(estado, rol) {
+    Object.values(CONTROLES[rol]).forEach((tecla) => {
+      estado.entradas.teclasPresionadas.delete(tecla);
+    });
+    estado.entradas.saltosSolicitados[rol] = null;
+
+    if (rol === "corredor") {
+      estado.entradas.dashSolicitado = false;
+    } else {
+      estado.entradas.disparoSolicitado = false;
+    }
+  }
+
+  /**
+   * Aplica una accion ya autenticada y validada.
+   * @param {import("../js/estado/tipos.js").EstadoPartida} estado
+   * @param {{rol: "corredor"|"atrapador"}} jugador
+   * @param {Object} accion
+   * @returns {boolean} Si la accion corresponde al rol del jugador.
+   */
+  function aplicarAccion(estado, jugador, accion) {
+    if (ACCIONES.mantenidas.includes(accion.tipo)) {
+      const tecla = CONTROLES[jugador.rol][accion.tipo];
+      const yaEstabaActiva = estado.entradas.teclasPresionadas.has(tecla);
+
+      if (accion.activa) {
+        estado.entradas.teclasPresionadas.add(tecla);
+
+        if (accion.tipo === "salto" && !yaEstabaActiva) {
+          estado.entradas.saltosSolicitados[jugador.rol] =
+            estado.tiempo.transcurridoMs;
+        }
+      } else {
+        estado.entradas.teclasPresionadas.delete(tecla);
+      }
+      return true;
+    }
+
+    if (accion.tipo === ACCIONES.habilidad) {
+      if (jugador.rol !== "corredor") {
+        return false;
+      }
+      estado.entradas.dashSolicitado = true;
+      return true;
+    }
+
+    if (jugador.rol !== "atrapador" || accion.tipo !== ACCIONES.disparo) {
+      return false;
+    }
+
+    const dentroDelMapa = accion.x >= 0 && accion.x <= estado.mapa.ancho &&
+      accion.y >= 0 && accion.y <= estado.mapa.alto;
+
+    if (!dentroDelMapa) {
+      return false;
+    }
+
+    estado.entradas.puntero = { x: accion.x, y: accion.y };
+    estado.entradas.disparoSolicitado = true;
+    return true;
   }
 
   /**
@@ -145,7 +202,17 @@ export function crearGestorPartidas(io, serviciosSalas, opciones = {}) {
     partida.acumuladoEmisionMs += deltaMs;
 
     let resultado = null;
-    const puedeAvanzar = !serviciosSalas.estaPausada(sala) &&
+    const pausada = serviciosSalas.estaPausada(sala);
+
+    if (pausada) {
+      sala.jugadores
+        .filter((jugador) => !jugador.conectado)
+        .forEach((jugador) => {
+          limpiarEntradasJugador(partida.estado, jugador.rol);
+        });
+    }
+
+    const puedeAvanzar = !pausada &&
       sala.fase === FASES.jugando &&
       partida.estado.fase === FASES.jugando;
 
@@ -212,8 +279,40 @@ export function crearGestorPartidas(io, serviciosSalas, opciones = {}) {
 
   /** @param {import("socket.io").Socket} socket */
   function atender(socket) {
-    void socket;
+    socket.on(EVENTOS_CLIENTE.accion, (accion) => {
+      const sala = serviciosSalas.obtenerSala(socket.data?.codigo);
+      const jugador = sala?.jugadores.find(
+        (otro) => otro.id === socket.data?.idJugador,
+      );
+
+      const identidadValida = jugador !== undefined &&
+        jugador.conectado && jugador.idSocket === socket.id;
+
+      if (!identidadValida) {
+        socket.emit(EVENTOS_SERVIDOR.error, crearError("NO_AUTORIZADO"));
+        return;
+      }
+
+      const estado = sala.partida?.estado;
+      const faseValida = estado !== undefined &&
+        sala.fase === FASES.jugando && estado.fase === FASES.jugando;
+
+      if (!faseValida || !esAccionValida(accion) ||
+          !aplicarAccion(estado, jugador, accion)) {
+        socket.emit(EVENTOS_SERVIDOR.error, crearError("JUGADA_INVALIDA"));
+      }
+    });
   }
 
-  return { alIniciar, alDetener, atender };
+  /**
+   * @param {Object} sala
+   * @param {{rol: "corredor"|"atrapador"}} jugador
+   */
+  function alDesconectar(sala, jugador) {
+    if (sala.partida?.estado !== undefined) {
+      limpiarEntradasJugador(sala.partida.estado, jugador.rol);
+    }
+  }
+
+  return { alIniciar, alDetener, alDesconectar, atender };
 }

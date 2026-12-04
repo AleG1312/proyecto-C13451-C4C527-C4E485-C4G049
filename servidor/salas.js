@@ -55,6 +55,7 @@ const MAXIMO_HISTORIAL_SALA = 10;
  * @typedef {Object} GanchosPartida
  * @property {(sala: Sala) => void} [alIniciar] - El anfitrión inició la partida.
  * @property {(sala: Sala) => void} [alDetener] - La partida se cortó porque alguien salió.
+ * @property {(sala: Sala, jugador: JugadorSala) => void} [alDesconectar]
  */
 
 /**
@@ -65,7 +66,11 @@ const MAXIMO_HISTORIAL_SALA = 10;
 export function crearGestorSalas(io, ganchos = {}) {
   /** @type {Map<string, Sala>} */
   const salas = new Map();
-  const { alIniciar = () => {}, alDetener = () => {} } = ganchos;
+  const {
+    alIniciar = () => {},
+    alDetener = () => {},
+    alDesconectar = () => {},
+  } = ganchos;
 
   /**
    * La sala tal como la ve un jugador: sin los ids secretos de los demás.
@@ -467,6 +472,7 @@ export function crearGestorSalas(io, ganchos = {}) {
       const { sala, jugador } = lugar;
       jugador.conectado = false;
       jugador.idSocket = null;
+      alDesconectar(sala, jugador);
       // Al cambiar de pantalla se reconecta en un instante; si no vuelve a
       // tiempo, pierde su lugar y la partida termina.
       jugador.temporizador = setTimeout(() => {
