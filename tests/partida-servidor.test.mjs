@@ -93,7 +93,8 @@ function crearEscenario() {
   };
   const servicios = {
     obtenerSala: (codigo) => codigo === sala.codigo ? sala : undefined,
-    estaPausada: () => false,
+    estaPausada: (destino) =>
+      destino.jugadores.some((jugador) => !jugador.conectado),
     cambiarFase: (destino, fase) => {
       destino.fase = fase;
     },
@@ -152,6 +153,73 @@ function crearEscenario() {
     obtenerAhora: () => ahora,
   };
 }
+
+test("alIniciar usa la configuracion y los nombres de la sala", () => {
+  const { sala } = crearEscenario();
+  const estado = sala.partida.estado;
+
+  assert.equal(estado.ronda.total, sala.configuracion.totalRondas);
+  assert.equal(
+    estado.tiempo.duracionRondaMs,
+    sala.configuracion.duracionSegundos * 1000,
+  );
+  assert.equal(estado.jugadores.corredor.nombre, "Ana");
+  assert.equal(estado.jugadores.atrapador.nombre, "Beto");
+  assert.equal(estado.fase, FASES.jugando);
+});
+
+test("las salas mantienen estados, jugadores, entradas y puntajes separados", () => {
+  let siguienteIntervalo = 0;
+  const gestor = crearGestorPartidas(
+    { to: () => ({ emit: () => {} }) },
+    { estaPausada: () => false },
+    {
+      ahora: () => 0,
+      setInterval: () => {
+        siguienteIntervalo += 1;
+        return siguienteIntervalo;
+      },
+      clearInterval: () => {},
+      clearTimeout: () => {},
+    },
+  );
+  const crearSala = (codigo, corredor, atrapador) => ({
+    codigo,
+    fase: FASES.jugando,
+    configuracion: { totalRondas: 3, duracionSegundos: 60 },
+    jugadores: [
+      { rol: "atrapador", nombre: atrapador, conectado: true },
+      { rol: "corredor", nombre: corredor, conectado: true },
+    ],
+    partida: null,
+  });
+  const primera = crearSala("AAAA", "Ana", "Beto");
+  const segunda = crearSala("BBBB", "Carmen", "Diego");
+
+  gestor.alIniciar(primera);
+  gestor.alIniciar(segunda);
+
+  const estadoPrimero = primera.partida.estado;
+  const estadoSegundo = segunda.partida.estado;
+  assert.notEqual(estadoPrimero, estadoSegundo);
+  assert.notEqual(estadoPrimero.jugadores, estadoSegundo.jugadores);
+  assert.notEqual(estadoPrimero.entradas, estadoSegundo.entradas);
+  assert.notEqual(
+    estadoPrimero.entradas.teclasPresionadas,
+    estadoSegundo.entradas.teclasPresionadas,
+  );
+  assert.notEqual(estadoPrimero.puntajes, estadoSegundo.puntajes);
+
+  estadoPrimero.jugadores.corredor.nombre = "Modificado";
+  estadoPrimero.entradas.teclasPresionadas.add(CONTROLES.corredor.derecha);
+  estadoPrimero.puntajes.corredor = 2;
+  assert.equal(estadoSegundo.jugadores.corredor.nombre, "Carmen");
+  assert.equal(estadoSegundo.entradas.teclasPresionadas.size, 0);
+  assert.equal(estadoSegundo.puntajes.corredor, 0);
+
+  gestor.alDetener(primera);
+  gestor.alDetener(segunda);
+});
 
 test("la instantanea es pequena, independiente y serializable", () => {
   const estado = crearEstadoPartida();
@@ -256,6 +324,24 @@ test("rechaza identidades invalidas, desconectados y fases incorrectas", () => {
   gestor.atender(ajeno);
   manejadores.get(EVENTOS_CLIENTE.accion)({ tipo: "derecha", activa: true });
   assert.equal(emisiones.at(-1).datos.codigo, "NO_AUTORIZADO");
+});
+
+test("una desconexion congela el reloj y las posiciones sin acumular tiempo", () => {
+  const escenario = crearEscenario();
+  const { sala } = escenario;
+  const partida = sala.partida;
+  const posiciones = structuredClone(partida.estado.jugadores);
+  sala.jugadores[1].conectado = false;
+
+  escenario.avanzar(1000);
+
+  assert.equal(partida.estado.tiempo.transcurridoMs, 0);
+  assert.deepEqual(partida.estado.jugadores, posiciones);
+  assert.equal(partida.ultimoInstanteMs, 1000);
+
+  sala.jugadores[1].conectado = true;
+  escenario.avanzar(16);
+  assert.equal(partida.estado.tiempo.transcurridoMs, 16);
 });
 
 test("al desconectar limpia las entradas pendientes del jugador", () => {
