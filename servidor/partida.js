@@ -83,6 +83,79 @@ export function crearGestorPartidas(io, serviciosSalas, opciones = {}) {
   }
 
   /** @param {Object} sala */
+  function emitirEstado(sala) {
+    io.to(sala.codigo).emit(
+      EVENTOS_SERVIDOR.estado,
+      crearInstantaneaInicial(sala.partida.estado),
+    );
+  }
+
+  /**
+   * Refleja una transicion producida por la simulacion una sola vez.
+   * @param {Object} sala
+   * @param {Object} partida
+   * @param {"fin-ronda"|"fin-partida"} resultado
+   */
+  function procesarTransicion(sala, partida, resultado) {
+    emitirEstado(sala);
+
+    if (resultado === FASES.finRonda) {
+      serviciosSalas.cambiarFase(sala, FASES.finRonda);
+      return;
+    }
+
+    if (!partida.resultadoRegistrado) {
+      serviciosSalas.registrarResultado(sala, partida.estado);
+      partida.resultadoRegistrado = true;
+    }
+
+    if (partida.intervalo !== null) {
+      reloj.clearInterval(partida.intervalo);
+      partida.intervalo = null;
+    }
+    serviciosSalas.cambiarFase(sala, FASES.finPartida);
+  }
+
+  /**
+   * Avanza una partida si el intervalo todavia le pertenece a la sala.
+   * @param {Object} sala
+   * @param {Object} partida
+   */
+  function actualizarPartida(sala, partida) {
+    if (sala.partida !== partida) {
+      return;
+    }
+
+    const instanteActualMs = reloj.ahora();
+    const deltaMs = Math.max(0, instanteActualMs - partida.ultimoInstanteMs);
+    partida.ultimoInstanteMs = instanteActualMs;
+    partida.acumuladoEmisionMs += deltaMs;
+
+    let resultado = null;
+    const puedeAvanzar = !serviciosSalas.estaPausada(sala) &&
+      sala.fase === FASES.jugando &&
+      partida.estado.fase === FASES.jugando;
+
+    if (puedeAvanzar) {
+      resultado = avanzarPartida(
+        partida.estado,
+        Math.min(deltaMs, DELTA_MAXIMO_MS),
+      );
+    }
+
+    if (resultado === FASES.finRonda || resultado === FASES.finPartida) {
+      partida.acumuladoEmisionMs = 0;
+      procesarTransicion(sala, partida, resultado);
+      return;
+    }
+
+    if (partida.acumuladoEmisionMs >= INTERVALO_EMISION_MS) {
+      partida.acumuladoEmisionMs %= INTERVALO_EMISION_MS;
+      emitirEstado(sala);
+    }
+  }
+
+  /** @param {Object} sala */
   function alIniciar(sala) {
     alDetener(sala);
 
@@ -101,13 +174,10 @@ export function crearGestorPartidas(io, serviciosSalas, opciones = {}) {
     const partida = crearPartida(estado, reloj.ahora);
     sala.partida = partida;
 
-    io.to(sala.codigo).emit(
-      EVENTOS_SERVIDOR.estado,
-      crearInstantaneaInicial(estado),
-    );
+    emitirEstado(sala);
 
     partida.intervalo = reloj.setInterval(() => {
-      // El ciclo de simulacion se implementa en el siguiente paso.
+      actualizarPartida(sala, partida);
     }, INTERVALO_SIMULACION_MS);
   }
 
