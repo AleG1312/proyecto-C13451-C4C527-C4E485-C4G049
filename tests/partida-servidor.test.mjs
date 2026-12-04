@@ -294,3 +294,39 @@ test("al reconectar durante una fase final recibe el estado vigente", () => {
   assert.equal(recibidas[0].datos.fase, FASES.finPartida);
   assert.equal(Object.hasOwn(recibidas[0].datos, "mapa"), false);
 });
+
+test("alDetener es idempotente y solo cancela recursos de su sala", () => {
+  const intervalosCancelados = [];
+  const esperasCanceladas = [];
+  const gestor = crearGestorPartidas(
+    { to: () => ({ emit: () => {} }) },
+    {},
+    {
+      clearInterval: (intervalo) => intervalosCancelados.push(intervalo),
+      clearTimeout: (espera) => esperasCanceladas.push(espera),
+    },
+  );
+  const salaObjetivo = {
+    partida: {
+      intervalo: "intervalo-objetivo",
+      esperaSiguienteRonda: "espera-objetivo",
+    },
+  };
+  const otraSala = {
+    partida: {
+      intervalo: "intervalo-ajeno",
+      esperaSiguienteRonda: "espera-ajena",
+    },
+  };
+
+  gestor.alDetener(salaObjetivo);
+  gestor.alDetener(salaObjetivo);
+  gestor.alDetener({ partida: null });
+
+  assert.deepEqual(intervalosCancelados, ["intervalo-objetivo"]);
+  assert.deepEqual(esperasCanceladas, ["espera-objetivo"]);
+  assert.equal(salaObjetivo.partida.intervalo, null);
+  assert.equal(salaObjetivo.partida.esperaSiguienteRonda, null);
+  assert.equal(otraSala.partida.intervalo, "intervalo-ajeno");
+  assert.equal(otraSala.partida.esperaSiguienteRonda, "espera-ajena");
+});

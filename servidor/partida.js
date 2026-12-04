@@ -288,13 +288,16 @@ export function crearGestorPartidas(io, serviciosSalas, opciones = {}) {
   function alDetener(sala) {
     const partida = sala.partida;
 
-    if (partida?.intervalo !== null && partida?.intervalo !== undefined) {
+    if (partida === null || partida === undefined) {
+      return;
+    }
+
+    if (partida.intervalo !== null) {
       reloj.clearInterval(partida.intervalo);
       partida.intervalo = null;
     }
 
-    if (partida?.esperaSiguienteRonda !== null &&
-        partida?.esperaSiguienteRonda !== undefined) {
+    if (partida.esperaSiguienteRonda !== null) {
       reloj.clearTimeout(partida.esperaSiguienteRonda);
       partida.esperaSiguienteRonda = null;
     }
