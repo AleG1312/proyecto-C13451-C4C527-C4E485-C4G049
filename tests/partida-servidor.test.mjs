@@ -9,6 +9,10 @@ import {
 } from "../servidor/partida.js";
 
 function crearEscenario() {
+  let ahora = 0;
+  const intervalos = [];
+  const esperas = [];
+  const instantaneas = [];
   const sala = {
     codigo: "ABCD",
     fase: FASES.jugando,
@@ -34,16 +38,25 @@ function crearEscenario() {
   const servicios = {
     obtenerSala: (codigo) => codigo === sala.codigo ? sala : undefined,
     estaPausada: () => false,
-    cambiarFase: () => {},
+    cambiarFase: (destino, fase) => {
+      destino.fase = fase;
+    },
     registrarResultado: () => {},
   };
   const gestor = crearGestorPartidas(
-    { to: () => ({ emit: () => {} }) },
+    { to: () => ({ emit: (_evento, datos) => instantaneas.push(datos) }) },
     servicios,
     {
-      ahora: () => 0,
-      setInterval: () => 1,
+      ahora: () => ahora,
+      setInterval: (funcion) => {
+        intervalos.push(funcion);
+        return intervalos.length;
+      },
       clearInterval: () => {},
+      setTimeout: (funcion, demora) => {
+        esperas.push({ funcion, demora });
+        return esperas.length;
+      },
       clearTimeout: () => {},
     },
   );
@@ -67,7 +80,19 @@ function crearEscenario() {
     };
   }
 
-  return { sala, gestor, crearSocket };
+  return {
+    sala,
+    gestor,
+    crearSocket,
+    instantaneas,
+    avanzar: (deltaMs) => {
+      ahora += deltaMs;
+      intervalos[0]();
+    },
+    ejecutarEspera: () => esperas[0].funcion(),
+    obtenerDemora: () => esperas[0]?.demora,
+    obtenerAhora: () => ahora,
+  };
 }
 
 test("la instantanea es pequena, independiente y serializable", () => {
@@ -187,4 +212,40 @@ test("al desconectar limpia las entradas pendientes del jugador", () => {
   assert.equal(estado.entradas.teclasPresionadas.size, 0);
   assert.equal(estado.entradas.dashSolicitado, false);
   assert.equal(estado.entradas.saltosSolicitados.corredor, null);
+});
+
+test("el fin de ronda espera y prepara una sola ronda nueva", () => {
+  const escenario = crearEscenario();
+  const { sala, instantaneas } = escenario;
+  const partida = sala.partida;
+  partida.estado.tiempo.restanteMs = 1;
+
+  escenario.avanzar(16);
+
+  assert.equal(partida.estado.fase, FASES.finRonda);
+  assert.equal(sala.fase, FASES.finRonda);
+  assert.equal(escenario.obtenerDemora(), 5000);
+  assert.equal(instantaneas.at(-1).fase, FASES.finRonda);
+
+  escenario.ejecutarEspera();
+
+  assert.equal(partida.estado.ronda.actual, 2);
+  assert.equal(partida.estado.fase, FASES.jugando);
+  assert.equal(sala.fase, FASES.jugando);
+  assert.equal(partida.ultimoInstanteMs, escenario.obtenerAhora());
+  assert.equal(partida.esperaSiguienteRonda, null);
+  assert.equal(instantaneas.at(-1).fase, FASES.jugando);
+});
+
+test("una espera cancelada no prepara la ronda siguiente", () => {
+  const escenario = crearEscenario();
+  const partida = escenario.sala.partida;
+  partida.estado.tiempo.restanteMs = 1;
+  escenario.avanzar(16);
+
+  escenario.gestor.alDetener(escenario.sala);
+  escenario.ejecutarEspera();
+
+  assert.equal(partida.estado.ronda.actual, 1);
+  assert.equal(partida.estado.fase, FASES.finRonda);
 });

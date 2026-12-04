@@ -77,13 +77,14 @@ export function crearGestorPartidas(io, serviciosSalas, opciones = {}) {
   const reloj = {
     setInterval: opciones.setInterval ?? globalThis.setInterval,
     clearInterval: opciones.clearInterval ?? globalThis.clearInterval,
+    setTimeout: opciones.setTimeout ?? globalThis.setTimeout,
     clearTimeout: opciones.clearTimeout ?? globalThis.clearTimeout,
     ahora: opciones.ahora ?? (() => performance.now()),
   };
+  const esperaEntreRondasMs = opciones.esperaEntreRondasMs ??
+    ESPERA_ENTRE_RONDAS_MS;
 
   void INTERVALO_EMISION_MS;
-  void ESPERA_ENTRE_RONDAS_MS;
-  void prepararSiguienteRonda;
 
   /** @param {Object} sala */
   function emitirEstado(sala) {
@@ -171,6 +172,28 @@ export function crearGestorPartidas(io, serviciosSalas, opciones = {}) {
 
     if (resultado === FASES.finRonda) {
       serviciosSalas.cambiarFase(sala, FASES.finRonda);
+
+      if (partida.esperaSiguienteRonda !== null) {
+        return;
+      }
+
+      const espera = reloj.setTimeout(() => {
+        const esperaVigente = sala.partida === partida &&
+          partida.esperaSiguienteRonda === espera;
+
+        if (!esperaVigente) {
+          return;
+        }
+
+        partida.esperaSiguienteRonda = null;
+        prepararSiguienteRonda(partida.estado);
+        partida.estado.fase = FASES.jugando;
+        partida.ultimoInstanteMs = reloj.ahora();
+        partida.acumuladoEmisionMs = 0;
+        emitirEstado(sala);
+        serviciosSalas.cambiarFase(sala, FASES.jugando);
+      }, esperaEntreRondasMs);
+      partida.esperaSiguienteRonda = espera;
       return;
     }
 
