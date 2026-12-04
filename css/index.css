@@ -1,17 +1,35 @@
 /* Pantalla de bienvenida: distribución propia sobre la base de common.css.
    Desarrollada con apoyo de Codex y revisada por el equipo. */
 
-/* Los accesos superiores conservan las esquinas propuestas en el wireframe. */
-.usuario,
-.configuracion {
-  width: 3rem;
-  height: 3rem;
-  padding: 0.375rem; /* deja 32px al icono, igual que .boton-icono */
+/* El acceso de usuario conserva la esquina propuesta en el wireframe: una
+   píldora con el avatar circular y el nombre con el que se juega. */
+.usuario {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-xs);
+  max-width: 100%;
+  padding: 0.25rem var(--espacio-sm) 0.25rem 0.25rem;
   border: 2px solid var(--color-secundario);
-  border-radius: 50%;
-  object-fit: contain;
+  border-radius: 999px;
   background-color: var(--color-superficie);
   box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 35%);
+  font-weight: 700;
+}
+
+.usuario__avatar {
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.25rem;
+  border-radius: 50%;
+  object-fit: contain;
+  background-color: var(--color-fondo);
+}
+
+.usuario__nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* En escritorio, la imagen y el menú forman las dos columnas del wireframe. */
@@ -42,56 +60,71 @@
   animation: bienvenida-flotar 3s ease-in-out infinite alternate;
 }
 
-/* El formulario de ingreso va sobre el menú, en la misma columna. */
 .inicio__acciones {
   display: flex;
   flex-direction: column;
   gap: var(--espacio-md);
 }
 
-.ingreso {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--espacio-sm);
-  padding: var(--espacio-sm);
-  border: 2px solid var(--color-secundario);
-  border-radius: var(--radio-borde);
-  background-color: var(--color-superficie);
+/* Cuadros de nombre y de unirse a sala: pequeños y centrados sobre la
+   pantalla, como el menú de pausa del juego. */
+.dialogo {
+  width: min(calc(100% - var(--espacio-lg)), 24rem);
+  padding: var(--espacio-lg);
 }
 
-.ingreso__campo {
+.dialogo__formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-sm);
+}
+
+.dialogo__titulo {
+  margin: 0;
+  text-align: center;
+}
+
+.dialogo__campo {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
   margin: 0;
 }
 
-.ingreso__etiqueta {
+.dialogo__etiqueta {
   font-weight: 700;
 }
 
-.ingreso__control {
+.dialogo__control {
   width: 100%;
   min-height: 2.75rem;
   padding-inline: var(--espacio-xs);
 }
 
-.ingreso__control--codigo {
+.dialogo__control--codigo {
   font-family: monospace;
   font-size: 1.2rem;
   letter-spacing: 0.3em;
+  text-align: center;
   text-transform: uppercase;
 }
 
-.ingreso__unirse,
-.ingreso__error {
-  grid-column: 1 / -1;
-}
-
-.ingreso__error {
+.dialogo__error {
   margin: 0;
   color: #ffb3b5;
   font-weight: 700;
+}
+
+.dialogo__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-sm);
+  justify-content: flex-end;
+}
+
+.dialogo__cancelar {
+  border-color: var(--color-secundario);
+  background-color: transparent;
 }
 
 .menu-principal__lista {
@@ -106,6 +139,7 @@
   font-size: clamp(1rem, 2vw, 1.35rem);
   font-weight: 700;
   text-align: center;
+  background-color: var(--color-secundario);
   box-shadow: 0 0.4rem 0 rgb(6 29 68 / 85%);
 }
 
@@ -114,23 +148,22 @@
   box-shadow: 0 0.4rem 0 rgb(117 10 14 / 90%);
 }
 
-/* Al cargar, el formulario y las opciones del menú entran una tras otra,
-   como las tarjetas de créditos. Se anima el <li> y no el enlace para no
-   pisar el movimiento del enlace al pasar el puntero. */
-.ingreso,
+/* Al cargar, las opciones del menú entran una tras otra, como las tarjetas
+   de créditos. Se anima el <li> y no el enlace para no pisar el movimiento
+   del enlace al pasar el puntero. */
 .menu-principal__item {
   animation: inicio-aparecer 400ms ease-out both;
 }
 
-.menu-principal__item:nth-child(1) {
+.menu-principal__item:nth-child(2) {
   animation-delay: 100ms;
 }
 
-.menu-principal__item:nth-child(2) {
+.menu-principal__item:nth-child(3) {
   animation-delay: 200ms;
 }
 
-.menu-principal__item:nth-child(3) {
+.menu-principal__item:nth-child(4) {
   animation-delay: 300ms;
 }
 
@@ -169,13 +202,8 @@
 }
 
 @media (width <= 24rem) {
-  .ingreso {
-    grid-template-columns: 1fr;
-  }
-
-  .usuario,
-  .configuracion {
-    width: 2.5rem;
-    height: 2.5rem;
+  .usuario__avatar {
+    width: 2rem;
+    height: 2rem;
   }
 }

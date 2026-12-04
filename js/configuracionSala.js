@@ -1,5 +1,5 @@
 import { guardarConfiguracionPartida } from "./estado/configuracionPartida.js";
-import { obtenerNombre } from "./estado/almacenamiento.js";
+import { NOMBRE_INVITADO, obtenerNombre } from "./estado/almacenamiento.js";
 import {
   EVENTOS_CLIENTE,
   EVENTOS_SERVIDOR,
@@ -22,12 +22,8 @@ if (!(formulario instanceof HTMLFormElement) ||
   throw new Error("No se encontró el formulario de configuración de sala.");
 }
 
-// Sin nombre no se puede crear la sala: se pide en el inicio.
-const nombre = normalizarNombre(obtenerNombre());
-
-if (nombre === null) {
-  window.location.replace("index.html");
-}
+// Quien no escribió un nombre en el inicio crea la sala como "Invitado".
+const nombre = normalizarNombre(obtenerNombre()) ?? NOMBRE_INVITADO;
 
 /** @param {string} mensaje */
 function mostrarError(mensaje) {

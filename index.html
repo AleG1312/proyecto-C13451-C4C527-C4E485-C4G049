@@ -15,19 +15,17 @@
 
 <body>
     <header>
-        <!-- TODO: Conectar con pantalla real -->
-        <img src="assets/icono-usuario.svg"
-        alt="Icono de usuario"
-        class="usuario animacion-interactiva"
-        width="32"
-        height="32" />
-
-        <!-- TODO: Conectar con pantalla real -->
-        <img src="assets/icono-configuracion.svg"
-        alt="Configuraciones"
-        class="configuracion animacion-interactiva"
-        width="32"
-        height="32" />
+        <!-- El avatar muestra el nombre guardado y abre el cuadro para
+             cambiarlo; sin nombre, el jugador es "Invitado". -->
+        <button class="usuario" type="button" aria-haspopup="dialog"
+            aria-label="Cambiar nombre: Invitado">
+            <img class="usuario__avatar"
+                src="assets/icono-usuario.svg"
+                alt=""
+                width="32"
+                height="32" />
+            <span class="usuario__nombre">Invitado</span>
+        </button>
     </header>
 
     <main class="inicio">
@@ -40,34 +38,16 @@
         height="48" />
 
         <div class="inicio__acciones">
-            <!-- El nombre se guarda en localStorage; el código lo da el anfitrión. -->
-            <form class="ingreso" novalidate="novalidate">
-                <p class="ingreso__campo">
-                    <label class="ingreso__etiqueta" for="nombre">Tu nombre</label>
-                    <input class="ingreso__control" id="nombre" name="nombre"
-                        type="text" maxlength="16" autocomplete="nickname"
-                        required="required" />
-                </p>
-
-                <p class="ingreso__campo">
-                    <label class="ingreso__etiqueta" for="codigo">Código de sala</label>
-                    <input class="ingreso__control ingreso__control--codigo" id="codigo"
-                        name="codigo" type="text" maxlength="4" autocomplete="off"
-                        autocapitalize="characters" spellcheck="false"
-                        placeholder="K7QM" />
-                </p>
-
-                <button class="menu-principal__enlace ingreso__unirse" type="submit">Unirme a sala</button>
-
-                <p class="ingreso__error" role="alert" hidden="hidden"></p>
-            </form>
-
             <!-- nav usado dentro de main por el estilo de menú de videojuego-->
             <nav class="menu-principal" aria-label="Menú principal">
                 <ul class="menu-principal__lista">
                     <li class="menu-principal__item">
                         <a class="boton-principal menu-principal__enlace menu-principal__enlace--principal"
                             href="./configuracion_sala.html">Crear sala</a>
+                    </li>
+                    <li class="menu-principal__item">
+                        <button class="menu-principal__enlace menu-principal__unirse"
+                            type="button" aria-haspopup="dialog">Unirme a sala</button>
                     </li>
                     <li class="menu-principal__item">
                         <a class="menu-principal__enlace" href="./reglas.html">Reglas y controles</a>
@@ -79,6 +59,47 @@
             </nav>
         </div>
     </main>
+
+    <!-- Cambiar el nombre: se guarda en localStorage. Vacío vuelve a "Invitado". -->
+    <dialog class="dialogo" id="dialogo-nombre" aria-labelledby="dialogo-nombre-titulo">
+        <form class="dialogo__formulario" id="formulario-nombre" novalidate="novalidate">
+            <h2 class="dialogo__titulo" id="dialogo-nombre-titulo">Tu nombre</h2>
+
+            <p class="dialogo__campo">
+                <label class="dialogo__etiqueta" for="nombre">Nombre de jugador</label>
+                <input class="dialogo__control" id="nombre" name="nombre"
+                    type="text" maxlength="16" autocomplete="nickname"
+                    placeholder="Invitado" />
+            </p>
+
+            <div class="dialogo__acciones">
+                <button class="dialogo__cancelar" type="button">Cancelar</button>
+                <button class="boton-principal" type="submit">Guardar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Unirse a una sala: el código lo da el anfitrión. -->
+    <dialog class="dialogo" id="dialogo-unirse" aria-labelledby="dialogo-unirse-titulo">
+        <form class="dialogo__formulario" id="formulario-unirse" novalidate="novalidate">
+            <h2 class="dialogo__titulo" id="dialogo-unirse-titulo">Unirme a sala</h2>
+
+            <p class="dialogo__campo">
+                <label class="dialogo__etiqueta" for="codigo">Código de sala</label>
+                <input class="dialogo__control dialogo__control--codigo" id="codigo"
+                    name="codigo" type="text" maxlength="4" autocomplete="off"
+                    autocapitalize="characters" spellcheck="false"
+                    placeholder="K7QM" />
+            </p>
+
+            <p class="dialogo__error" role="alert" hidden="hidden"></p>
+
+            <div class="dialogo__acciones">
+                <button class="dialogo__cancelar" type="button">Cancelar</button>
+                <button class="boton-principal dialogo__unirse" type="submit">Unirme</button>
+            </div>
+        </form>
+    </dialog>
 
     <footer>
         <p><small>© <time datetime="2026">2026</time> National Campaign.
