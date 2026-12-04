@@ -1,36 +1,17 @@
-// Limita saltos grandes cuando la pestaña estuvo inactiva.
-const DELTA_MAXIMO_MS = 100;
+// El servidor es quien simula la partida; este ciclo solo dibuja en cada
+// cuadro el último estado que llegó por la red.
 
 /**
- * Inicia el ciclo que actualiza la partida en cada cuadro del navegador.
- * @param {import("../estado/tipos.js").EstadoPartida} estado
- * @param {(deltaMs: number, instanteMs: number) => void} actualizar
- * @param {() => void} renderizar
+ * Inicia el ciclo de dibujo: en cada cuadro se vuelve a pintar el estado
+ * actual, sin actualizarlo.
+ * @param {() => void} renderizar - Función que dibuja el estado en el canvas.
  */
-export function iniciarCicloJuego(estado, actualizar, renderizar) {
-  let instanteAnteriorMs = performance.now();
-
+export function iniciarBucleDibujo(renderizar) {
   /**
-   * Avanza la partida un cuadro y la vuelve a dibujar.
-   * @param {DOMHighResTimeStamp} instanteMs - Instante que entrega el navegador.
+   * Dibuja el estado actual y pide el siguiente cuadro.
    */
-  function ejecutarCuadro(instanteMs) {
-    // El primer cuadro puede traer un instante anterior al inicial: un delta
-    // negativo hundía a los jugadores en el piso y los lanzaba a los bordes.
-    const deltaMs = Math.max(
-      0,
-      Math.min(instanteMs - instanteAnteriorMs, DELTA_MAXIMO_MS),
-    );
-    instanteAnteriorMs = instanteMs;
-
-    // La pausa mantiene el ciclo activo, pero detiene los cambios del juego.
-    if (estado.fase === "jugando") {
-      actualizar(deltaMs, instanteMs);
-    }
-
-    // La imagen siempre refleja la última posición guardada en el estado.
+  function ejecutarCuadro() {
     renderizar();
-
     window.requestAnimationFrame(ejecutarCuadro);
   }
 
