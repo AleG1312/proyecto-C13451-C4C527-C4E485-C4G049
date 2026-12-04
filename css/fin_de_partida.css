@@ -26,17 +26,13 @@
   align-items: end;
 }
 
-.podio__titulo,
+/* El anuncio del ganador va en un panel con el mismo borde azul de los demás cuadros. */
 .podio__ganador {
   grid-column: 1 / -1;
   margin: 0;
   text-align: center;
-}
-
-/* El anuncio del ganador va en un panel con borde rojo. */
-.podio__ganador {
   padding: var(--espacio-sm);
-  border: 3px solid var(--color-primario);
+  border: 2px solid var(--color-secundario);
   border-radius: var(--radio-borde);
   background-color: var(--color-superficie);
   font-size: 1.25rem;
@@ -108,10 +104,12 @@
   min-height: var(--fin-partida-escalon-ganador);
 }
 
-/* Acciones del mismo ancho; pasan a una columna si no caben. */
+/* Acciones una debajo de la otra, centradas y con el ancho que tenían lado a
+   lado: la mitad de la columna menos el espacio entre ambas. */
 .acciones__lista {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  grid-template-columns: minmax(0, calc((var(--fin-partida-ancho) - var(--espacio-sm)) / 2));
+  justify-content: center;
   gap: var(--espacio-sm);
 }
 

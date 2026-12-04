@@ -7,7 +7,7 @@ import {
 import { registrarControles } from "./entrada/controles.js";
 import { actualizarTemporizador } from "./interfaz/temporizador.js";
 import { actualizarIndicadorRonda } from "./interfaz/indicadorRonda.js";
-import { actualizarMarcador } from "./interfaz/marcador.js";
+import { actualizarMarcador, mostrarNombres } from "./interfaz/marcador.js";
 import { crearRenderizadorPartida } from "./interfaz/renderizarPartida.js";
 import { configurarMenuPausa } from "./interfaz/menuPausa.js";
 import { iniciarCicloJuego } from "./juego/cicloJuego.js";
@@ -71,6 +71,14 @@ function prepararEstado() {
       estadoPartida.ronda.total = configuracion.totalRondas;
       estadoPartida.tiempo.duracionRondaMs = duracionMs;
       estadoPartida.tiempo.restanteMs = duracionMs;
+
+      for (const rol of ["corredor", "atrapador"]) {
+        const nombre = configuracion.nombres?.[rol];
+
+        if (typeof nombre === "string" && nombre !== "") {
+          estadoPartida.jugadores[rol].nombre = nombre;
+        }
+      }
     }
   }
 
@@ -127,6 +135,7 @@ async function iniciarJuego() {
   prepararSonidos();
   estadoPartida.fase = "jugando";
   actualizarIndicadorRonda(estadoPartida);
+  mostrarNombres(estadoPartida);
   actualizarMarcador(estadoPartida);
   actualizarTemporizador(estadoPartida);
   renderizar();

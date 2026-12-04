@@ -31,7 +31,7 @@ function mostrarPuesto(puesto, rol) {
 
   elementos.nombre.textContent = jugador.nombre;
   elementos.imagen.src = jugador.apariencia.imagen;
-  elementos.imagen.alt = rol === "corredor" ? "Corredor" : "Atrapador";
+  elementos.imagen.alt = `Imagen de ${jugador.nombre}`;
   elementos.puntaje.textContent = String(estadoPartida.puntajes[rol]);
 }
 

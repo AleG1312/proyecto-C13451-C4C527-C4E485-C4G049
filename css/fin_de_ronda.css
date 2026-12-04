@@ -1,10 +1,9 @@
 /* Hoja propia de fin_de_ronda.html: coloca a los dos jugadores en diagonal
    alrededor del centro de la página, como en el wireframe FinDeRonda. */
 
-/* Los accesos superiores conservan las esquinas y tienen el mismo aspecto
+/* El botón de regreso conserva la esquina y tiene el mismo aspecto
    circular que en la pantalla de inicio. */
-.volver img,
-.configuracion img {
+.volver img {
   width: 3rem;
   height: 3rem;
   padding: 0.35rem;
@@ -15,29 +14,19 @@
   box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 35%);
 }
 
-/* Los enlaces superiores responden al igual que el botón de regreso de la
-   pantalla de configuración de sala. */
-.volver,
-.configuracion {
+/* Responde al igual que el botón de regreso de la pantalla de
+   configuración de sala. */
+.volver {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition:
-    filter var(--duracion-transicion) ease,
-    transform var(--duracion-transicion) ease;
+  transition: filter var(--duracion-transicion) ease;
 }
 
 @media (hover: hover) {
-  .volver:hover,
-  .configuracion:hover {
+  .volver:hover {
     filter: brightness(1.15);
-    transform: translateY(-2px);
   }
-}
-
-.volver:active,
-.configuracion:active {
-  transform: translateY(1px);
 }
 
 /* El contenido principal reparte el espacio libre: título arriba, resumen al
@@ -79,7 +68,7 @@ body > footer p {
 .resumen {
   width: min(100%, 48rem);
   margin: 0;
-  padding: var(--espacio-md);
+  padding: var(--espacio-sm) var(--espacio-md);
   border: 2px solid var(--color-secundario);
   border-radius: var(--radio-borde);
   background-color: rgb(13 31 66 / 92%);
@@ -101,7 +90,7 @@ body > footer p {
 .resumen__contenido {
   display: flex;
   flex-direction: column;
-  gap: var(--espacio-md);
+  gap: var(--espacio-sm);
 }
 
 /* Zona de los jugadores: rejilla de dos columnas con la línea diagonal que
@@ -111,21 +100,30 @@ body > footer p {
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
-  gap: var(--espacio-md);
+  gap: var(--espacio-sm);
   align-items: center;
-  min-height: 20rem;
+  min-height: 15rem;
   overflow: hidden;
 }
 
-/* Línea diagonal de abajo a la izquierda hacia arriba a la derecha. */
+/* Línea diagonal de abajo a la izquierda hacia arriba a la derecha. Es
+   blanca, se desvanece en los extremos y tiene un brillo suave. */
 .jugadores::before {
   content: "";
   position: absolute;
   top: 50%;
   left: 50%;
   width: 150%;
-  height: 2px;
-  background-color: var(--color-texto);
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent 8%,
+    var(--color-texto) 28%,
+    var(--color-texto) 72%,
+    transparent 92%
+  );
+  box-shadow: 0 0 0.6rem rgb(255 255 255 / 35%);
   transform: translate(-50%, -50%) rotate(-45deg);
 }
 
@@ -157,23 +155,28 @@ body > footer p {
   margin: 0;
 }
 
-/* El rol ocupa la misma columna que la imagen; se centra para quedar
-   alineado con el círculo. */
-.jugador__tarjeta p {
-  text-align: center;
-}
-
 /* La imagen del jugador es circular con borde claro, igual que
    .jugador__figura img en css/game.css: caja cuadrada fija para que el borde
    redondeado no se deforme en elipse. */
 .jugador img {
-  width: 7.5rem;
-  height: 7.5rem;
-  padding: 0.75rem;
+  width: 6rem;
+  height: 6rem;
+  padding: 0.6rem;
   border: 0.2rem solid var(--color-texto);
   border-radius: 50%;
   object-fit: cover;
-  background-color: var(--color-superficie);
+  background: radial-gradient(
+    circle at 35% 30%,
+    rgb(255 255 255 / 12%),
+    var(--color-superficie) 70%
+  );
+
+  /* Aro doble: un anillo de color del rol separado del borde blanco por una
+     franja oscura, más un halo suave del mismo color. */
+  box-shadow:
+    0 0 0 0.2rem var(--color-superficie),
+    0 0 0 0.45rem var(--color-aro),
+    0 0 1.1rem 0.3rem var(--color-aro-halo);
 }
 
 /* El puntaje (rondas ganadas) se muestra solo como número, bien separado de la
@@ -197,8 +200,12 @@ body > footer p {
 }
 
 /* Jugador 1: arriba a la izquierda, imagen a la izquierda con el nombre a su
-   derecha, el rol debajo de la imagen y el puntaje a la derecha. */
+   derecha, el rol debajo de la imagen y el puntaje a la derecha. Su aro es
+   azul (corredor). */
 .jugador--primero {
+  --color-aro: var(--color-secundario);
+  --color-aro-halo: rgb(22 76 168 / 55%);
+
   grid-column: 1;
   grid-row: 1;
   justify-self: start;
@@ -214,14 +221,13 @@ body > footer p {
   grid-row: 1;
 }
 
-.jugador--primero p {
-  grid-column: 1;
-  grid-row: 2;
-}
-
 /* Jugador 2: abajo a la derecha, en diagonal respecto al primero, nombre a la
-   izquierda de la imagen, rol debajo de la imagen y puntaje a la izquierda. */
+   izquierda de la imagen, rol debajo de la imagen y puntaje a la izquierda.
+   Su aro es rojo (atrapador). */
 .jugador--segundo {
+  --color-aro: var(--color-primario);
+  --color-aro-halo: rgb(215 25 32 / 50%);
+
   grid-column: 2;
   grid-row: 2;
   justify-self: end;
@@ -236,11 +242,6 @@ body > footer p {
 .jugador--segundo img {
   grid-column: 2;
   grid-row: 1;
-}
-
-.jugador--segundo p {
-  grid-column: 2;
-  grid-row: 2;
 }
 
 /* El ganador queda debajo de la línea diagonal. */
@@ -333,8 +334,7 @@ body > main nav {
 }
 
 @media (width <= 24rem) {
-  .volver img,
-  .configuracion img {
+  .volver img {
     width: 2.5rem;
     height: 2.5rem;
   }

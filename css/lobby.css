@@ -41,7 +41,7 @@
   grid-area: mapa;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border: 0.25rem solid var(--color-texto);
+  border: 2px solid var(--color-secundario);
   border-radius: var(--radio-borde);
   object-fit: cover;
   box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 45%);
@@ -111,10 +111,15 @@
   opacity: 0.7;
 }
 
-/* Solo el anfitrión ve la configuración; el espacio se conserva para que
-   el código siga centrado en el encabezado. */
-.lobby-encabezado__configuracion--oculta {
-  visibility: hidden;
+/* Tres columnas iguales a los lados: el regreso queda a la izquierda y el
+   código centrado en el encabezado. */
+.lobby-encabezado {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+
+.lobby-encabezado__volver {
+  justify-self: start;
 }
 
 /* Configuración, estado de la sala y el botón del anfitrión. */
@@ -222,8 +227,7 @@
 }
 
 @media (width <= 30rem) {
-  .lobby-encabezado__volver,
-  .lobby-encabezado__configuracion {
+  .lobby-encabezado__volver {
     width: 2.5rem;
     height: 2.5rem;
   }

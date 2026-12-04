@@ -53,11 +53,10 @@
   max-width: 24rem;
   aspect-ratio: 1;
   justify-self: center;
-  border: 0.25rem solid var(--color-texto);
+  border: 2px solid var(--color-secundario);
   border-radius: var(--radio-borde);
   object-fit: cover;
   box-shadow: 0 1rem 2rem rgb(0 0 0 / 45%);
-  animation: bienvenida-flotar 3s ease-in-out infinite alternate;
 }
 
 .inicio__acciones {
@@ -149,8 +148,7 @@
 }
 
 /* Al cargar, las opciones del menú entran una tras otra, como las tarjetas
-   de créditos. Se anima el <li> y no el enlace para no pisar el movimiento
-   del enlace al pasar el puntero. */
+   de créditos. */
 .menu-principal__item {
   animation: inicio-aparecer 400ms ease-out both;
 }
@@ -171,17 +169,6 @@
   from {
     opacity: 0;
     transform: translateY(1rem);
-  }
-}
-
-/* Movimiento temático leve; common.css lo elimina con movimiento reducido. */
-@keyframes bienvenida-flotar {
-  from {
-    transform: translateY(0);
-  }
-
-  to {
-    transform: translateY(-0.5rem);
   }
 }
 

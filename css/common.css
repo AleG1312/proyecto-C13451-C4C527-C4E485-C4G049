@@ -102,15 +102,17 @@ body > footer p {
   margin-block: 0;
 }
 
-/* Título principal de cada pantalla: mismo tamaño y sombra roja en toda la
-   aplicación. Las hojas propias solo deciden su ubicación. */
+/* Título principal de cada pantalla: mismo tamaño, sombra e iluminación azul
+   en toda la aplicación. Las hojas propias solo deciden su ubicación. */
 h1 {
   margin: 0;
   font-size: clamp(2rem, 5vw, 3.5rem);
   line-height: 1;
   text-align: center;
   text-shadow:
-    0.15rem 0.15rem 0 var(--color-primario),
+    0.15rem 0.15rem 0 var(--color-secundario),
+    0 0 0.5rem rgb(90 150 255 / 80%),
+    0 0 1.25rem rgb(22 76 168 / 75%),
     0 0.4rem 0.8rem rgb(0 0 0 / 50%);
 }
 
@@ -245,15 +247,14 @@ dialog::backdrop {
   background-color: rgb(0 0 0 / 65%);
 }
 
-/* Efectos breves para comunicar que una acción responde al usuario. */
+/* Al pasar el puntero, los controles solo se aclaran: no se mueven. Las
+   únicas animaciones de movimiento son las de entrada al cargar la página. */
 button,
 nav a,
 .boton-principal,
 .boton-icono,
 .animacion-interactiva {
-  transition:
-    filter var(--duracion-transicion) ease,
-    transform var(--duracion-transicion) ease;
+  transition: filter var(--duracion-transicion) ease;
 }
 
 @media (hover: hover) {
@@ -263,16 +264,7 @@ nav a,
   .boton-icono:hover,
   .animacion-interactiva:hover {
     filter: brightness(1.15);
-    transform: translateY(-2px);
   }
-}
-
-button:active,
-nav a:active,
-.boton-principal:active,
-.boton-icono:active,
-.animacion-interactiva:active {
-  transform: translateY(1px);
 }
 
 button:disabled {

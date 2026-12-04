@@ -12,7 +12,6 @@ import {
 
 const codigoSala = document.querySelector(".lobby-encabezado__codigo strong");
 const botonVolver = document.querySelector(".lobby-encabezado__volver");
-const botonConfiguracion = document.querySelector(".lobby-encabezado__configuracion");
 const textoConfiguracion = document.querySelector(".inicio-partida__configuracion");
 const textoEstado = document.querySelector(".inicio-partida__estado");
 const botonInicio = document.querySelector(".inicio-partida__boton");
@@ -26,7 +25,6 @@ const tarjetas = {
 
 if (!(codigoSala instanceof HTMLElement) ||
     !(botonVolver instanceof HTMLAnchorElement) ||
-    !(botonConfiguracion instanceof HTMLAnchorElement) ||
     !(textoConfiguracion instanceof HTMLParagraphElement) ||
     !(textoEstado instanceof HTMLParagraphElement) ||
     !(botonInicio instanceof HTMLButtonElement) ||
@@ -37,8 +35,6 @@ if (!(codigoSala instanceof HTMLElement) ||
     !(tarjetas.atrapador instanceof HTMLElement)) {
   throw new Error("No se encontraron los controles de la sala de espera.");
 }
-
-const NUMERO_POR_ROL = Object.freeze({ corredor: 1, atrapador: 2 });
 
 // Sin sesión no hay sala a la cual volver: se entra desde el inicio.
 if (obtenerSesion() === null || typeof io !== "function") {
@@ -59,27 +55,16 @@ function mostrarJugador(rol, jugador) {
   const tarjeta = tarjetas[rol];
   const nombre = tarjeta.querySelector(".jugador__nombre");
   const estado = tarjeta.querySelector(".jugador__estado");
-  const numero = `#${NUMERO_POR_ROL[rol]}`;
 
   if (jugador === undefined) {
-    nombre.textContent = `${numero}: Esperando jugador…`;
+    nombre.textContent = "Esperando jugador…";
     estado.textContent = "Libre";
     tarjeta.classList.remove("jugador--desconectado");
     return;
   }
 
-  const etiquetas = [];
-
-  if (jugador.propio) {
-    etiquetas.push("tú");
-  }
-
-  if (jugador.anfitrion) {
-    etiquetas.push("anfitrión");
-  }
-
-  const sufijo = etiquetas.length > 0 ? ` (${etiquetas.join(", ")})` : "";
-  nombre.textContent = `${numero}: ${jugador.nombre}${sufijo}`;
+  const sufijo = jugador.propio ? " (Tú)" : "";
+  nombre.textContent = `${jugador.nombre}${sufijo}`;
   // El estado se dice con texto, no solo con el color de la tarjeta.
   estado.textContent = jugador.conectado ? "Conectado" : "Desconectado";
   tarjeta.classList.toggle("jugador--desconectado", !jugador.conectado);
@@ -137,10 +122,6 @@ function mostrarInicio(sala) {
 
   botonInicio.hidden = !sala.esAnfitrion;
   botonInicio.disabled = !listos;
-  botonConfiguracion.classList.toggle(
-    "lobby-encabezado__configuracion--oculta",
-    !sala.esAnfitrion,
-  );
 }
 
 /** @param {any} sala */
@@ -151,8 +132,16 @@ function mostrarSala(sala) {
   mostrarInicio(sala);
   mostrarHistorial(sala.historial);
 
-  // Mientras game.html corra la partida local, usa la configuración de la sala.
-  guardarConfiguracionPartida(sala.configuracion.totalRondas, sala.configuracion.duracionSegundos);
+  // Mientras game.html corra la partida local, usa la configuración de la
+  // sala y los nombres de sus jugadores.
+  const nombres = Object.fromEntries(
+    sala.jugadores.map((jugador) => [jugador.rol, jugador.nombre]),
+  );
+  guardarConfiguracionPartida(
+    sala.configuracion.totalRondas,
+    sala.configuracion.duracionSegundos,
+    nombres,
+  );
 }
 
 /** @param {{codigo?: string, mensaje?: string}} error */
@@ -191,4 +180,3 @@ botonInicio.addEventListener("click", () => {
   enviar(EVENTOS_CLIENTE.iniciar);
 });
 botonVolver.addEventListener("click", salirHacia);
-botonConfiguracion.addEventListener("click", salirHacia);

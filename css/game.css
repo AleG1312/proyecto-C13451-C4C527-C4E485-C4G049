@@ -14,12 +14,10 @@ body > main {
 
 /* El título principal toma tamaño y sombra del h1 común (css/common.css). */
 
-/* Los accesos superiores (salir y configuración) replican los de
-   fin_de_ronda.html: la imagen interior es el botón circular (borde,
-   fondo y sombra propios) y el enlace solo aporta la transición de
-   interacción. */
-.volver img,
-.configuracion img {
+/* El botón de salir replica el de fin_de_ronda.html: la imagen interior
+   es el botón circular (borde, fondo y sombra propios) y el enlace solo
+   aporta la transición de interacción. */
+.volver img {
   width: 3rem;
   height: 3rem;
   padding: 0.35rem;
@@ -30,27 +28,17 @@ body > main {
   box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 35%);
 }
 
-.volver,
-.configuracion {
+.volver {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition:
-    filter var(--duracion-transicion) ease,
-    transform var(--duracion-transicion) ease;
+  transition: filter var(--duracion-transicion) ease;
 }
 
 @media (hover: hover) {
-  .volver:hover,
-  .configuracion:hover {
+  .volver:hover {
     filter: brightness(1.15);
-    transform: translateY(-2px);
   }
-}
-
-.volver:active,
-.configuracion:active {
-  transform: translateY(1px);
 }
 
 /* Área del juego: la caja del canvas queda justo debajo del menú, seguida de
@@ -72,15 +60,18 @@ body > footer p {
   margin-block: 0;
 }
 
-/* Caja del canvas: fieldset con ancho adaptable hasta 960px (60rem) y
-   proporción fija 16:9, equivalente a 960x540, así se ajusta a pantallas más
-   pequeñas sin deformarse. */
+/* Caja del canvas: fieldset con ancho adaptable hasta 960px (60rem).
+   El espacio entre el borde y el mapa es el mismo en los cuatro lados: arriba
+   lo deja la mitad de la leyenda que cae dentro de la caja (su alto es
+   1.25rem de letra por 1.5 de interlineado, menos el grosor del borde), y
+   el relleno lo repite a los lados y abajo. */
 .canvas-contenedor {
+  --canvas-margen: calc(1.25rem * 1.5 / 2 - 1px);
+
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
   margin: 0;
-  padding: 0;
+  padding: 0 var(--canvas-margen) var(--canvas-margen);
   border: 2px solid var(--color-secundario);
   border-radius: var(--radio-borde);
   background-color: rgb(13 31 66 / 92%);
@@ -98,11 +89,15 @@ body > footer p {
   font-weight: 700;
 }
 
-/* El canvas llena toda la caja, así la relación 960x540 se mantiene. */
+/* El canvas ocupa todo el ancho libre con proporción fija 16:9, equivalente
+   a 960x540, así se ajusta a pantallas más pequeñas sin deformarse. Sus
+   esquinas quedan rectas para no recortar los bloques de las esquinas del
+   mapa; el redondeo lo pone la caja que lo rodea. */
 .canvas-contenedor canvas {
+  display: block;
   width: 100%;
-  height: 100%;
-  border-radius: var(--radio-borde);
+  height: auto;
+  aspect-ratio: 16 / 9;
 }
 
 /* Temporizador superpuesto dentro de la caja del canvas, arriba a la
@@ -110,8 +105,8 @@ body > footer p {
 .temporizador {
   position: absolute;
   z-index: 1;
-  top: var(--espacio-xs);
-  left: var(--espacio-sm);
+  top: calc(var(--canvas-margen) + var(--espacio-xs));
+  left: calc(var(--canvas-margen) + var(--espacio-sm));
   display: flex;
   align-items: center;
   gap: var(--espacio-xs);
@@ -250,9 +245,18 @@ body > footer p {
   min-width: 0;
 }
 
-.jugador__rol {
+/* Nombre del jugador como título; el personaje debajo, más discreto. Un
+   nombre largo se corta con puntos suspensivos en vez de romper la tarjeta. */
+.jugador__nombre {
   margin: 0;
+  overflow: hidden;
   font-size: 1.17rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jugador__personaje {
+  opacity: 0.8;
 }
 
 .jugador p {
@@ -312,8 +316,7 @@ body > footer p {
 /* En pantallas muy estrechas (móvil, p. ej. Safari en iPhone), los accesos
    superiores y la imagen del jugador se reducen para no tapar el contenido. */
 @media (width <= 24rem) {
-  .volver img,
-  .configuracion img {
+  .volver img {
     width: 2.5rem;
     height: 2.5rem;
   }

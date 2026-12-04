@@ -20,20 +20,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition:
-    filter var(--duracion-transicion) ease,
-    transform var(--duracion-transicion) ease;
+  transition: filter var(--duracion-transicion) ease;
 }
 
 @media (hover: hover) {
   .configuracion-encabezado__volver:hover {
     filter: brightness(1.15);
-    transform: translateY(-2px);
   }
-}
-
-.configuracion-encabezado__volver:active {
-  transform: translateY(1px);
 }
 
 .configuracion {
@@ -104,11 +97,10 @@
 .selector-mapa__imagen {
   width: 100%;
   aspect-ratio: 1;
-  border: 0.25rem solid var(--color-texto);
+  border: 2px solid var(--color-secundario);
   border-radius: var(--radio-borde);
   object-fit: cover;
   box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 45%);
-  animation: mapa-resplandor 2.5s ease-in-out infinite alternate;
 }
 
 /* Los botones de cambio de mapa conservan el aspecto estándar de
@@ -165,9 +157,6 @@
   justify-self: center;
   border-color: transparent;
   font-size: 1.15rem;
-
-  /* "backwards" y no "both": al terminar, la animación suelta el transform
-     y el efecto al pasar el puntero sigue funcionando. */
   animation: configuracion-aparecer 400ms ease-out 300ms backwards;
 }
 
@@ -177,17 +166,6 @@
   from {
     opacity: 0;
     transform: translateY(1rem);
-  }
-}
-
-/* Efecto temático de la vista previa; common.css lo quita si se reduce movimiento. */
-@keyframes mapa-resplandor {
-  from {
-    box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 45%);
-  }
-
-  to {
-    box-shadow: 0 0.75rem 1.5rem rgb(22 76 168 / 75%);
   }
 }
 
